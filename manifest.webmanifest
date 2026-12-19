@@ -1,0 +1,17 @@
+{
+  "name": "Missel de poche",
+  "short_name": "Missel",
+  "description": "Liturgie du jour, lectures de la messe, offices, prières, chapelet et Bible Crampon.",
+  "lang": "fr",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "portrait",
+  "background_color": "#4a1f6e",
+  "theme_color": "#4a1f6e",
+  "icons": [
+    {"src": "icons/icon-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any"},
+    {"src": "icons/icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any"},
+    {"src": "icons/maskable-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable"}
+  ]
+}

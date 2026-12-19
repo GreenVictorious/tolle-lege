@@ -1,0 +1,1243 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Missel de poche</title>
+<meta name="claude:search" content="Application catholique de poche, comme un missel enrichi : calendrier liturgique du jour avec couleur, temps et saint, liens vers les lectures de la messe, prières en français et en latin, chapelet interactif, les 73 livres de la Bible avec suivi de lecture, frise de l'histoire biblique et quiz.">
+<meta name="theme-color" content="#4a1f6e">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icons/icon-192.png">
+<link rel="apple-touch-icon" href="icons/icon-192.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@500;700&family=Source+Serif+4:ital,opsz,wght@0,8..60,400;0,8..60,600;1,8..60,400&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#131116);--ink:light-dark(#1d1a17,#ece6dc);--mute:light-dark(#6a635b,#a79f94);--line:light-dark(#e6e0d6,#2c2830);--card:light-dark(#f7f4ee,#1c1a20);--gold:light-dark(#9a7420,#d8b25a);--lit:#5b2a86;--litink:#fff;--litsoft:light-dark(#efe7f6,#2a2035)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html,body{height:100%}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.55 "Source Serif 4",Georgia,serif;overflow-x:clip;-webkit-tap-highlight-color:transparent}
+h1,h2,h3{font-family:Cinzel,"Times New Roman",serif;font-weight:700;line-height:1.1;margin:0}
+h1{font-size:clamp(28px,7vw,44px)}h2{font-size:clamp(22px,5vw,30px);margin-bottom:14px}h3{font-size:17px;font-weight:500}
+a{color:inherit}
+button,input,select{font:inherit;color:inherit}
+button{cursor:pointer}
+:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
+main{padding-bottom:calc(84px + env(safe-area-inset-bottom,0px))}
+.band{padding:clamp(22px,4vw,48px) max(5vw,16px,env(safe-area-inset-left,0px))}
+.wrap{max-width:860px;margin:0 auto}
+.view{display:none}.view.on{display:block}
+.hero{background:var(--lit);color:var(--litink);padding-top:max(22px,env(safe-area-inset-top,0px))}
+.hero .wrap{display:grid;grid-template-columns:minmax(0,1.2fr) minmax(0,1fr);gap:16px;align-items:center}
+@media(max-width:560px){.hero .wrap{grid-template-columns:minmax(0,1fr)}#heroart{order:-1}.hero svg{max-height:190px}}
+.hero svg{width:100%;height:auto;display:block}
+.datebar{display:flex;align-items:center;gap:8px;margin-bottom:14px}
+.datebar button{background:color-mix(in srgb,var(--litink) 16%,transparent);border:0;border-radius:99px;min-width:44px;height:44px;padding:0 14px}
+.datebar .d{font-size:15px;opacity:.9;flex:1;text-align:center}
+.tag{display:inline-block;font-size:14px;padding:3px 11px;border-radius:99px;border:1px solid currentColor;margin:10px 6px 0 0;opacity:.95}
+.sub{font-size:17px;opacity:.92;margin-top:8px}
+.acts{display:flex;flex-wrap:wrap;gap:10px;margin-top:18px}
+.btn{display:inline-flex;align-items:center;justify-content:center;min-height:44px;padding:0 18px;border-radius:12px;border:0;background:var(--litink);color:var(--lit);text-decoration:none;font-weight:600}
+.btn.ghost{background:transparent;color:inherit;border:1px solid currentColor}
+.card{background:var(--card);border-radius:16px;padding:18px}
+.muted{color:var(--mute)}
+.small{font-size:14px}
+.year{display:flex;height:30px;border-radius:8px;overflow:hidden;position:relative;margin:10px 0 6px}
+.year div{height:100%}
+.year .mk{position:absolute;top:-6px;bottom:-6px;width:3px;background:var(--ink);border-radius:2px}
+.ylab{display:flex;justify-content:space-between;font-size:13px;color:var(--mute);flex-wrap:wrap;gap:4px 10px}
+.next{list-style:none;padding:0;margin:0}
+.next li{display:grid;grid-template-columns:4.2em minmax(0,1fr) 14px;gap:12px;align-items:center;padding:12px 0;border-bottom:1px solid var(--line)}
+.next .dt{font-size:14px;color:var(--mute);line-height:1.2}
+.dot{width:14px;height:14px;border-radius:50%;border:1px solid var(--line)}
+blockquote{margin:0;font-size:20px;font-style:italic;line-height:1.45}
+blockquote cite{display:block;font-style:normal;font-size:15px;color:var(--gold);margin-top:8px}
+.grid2{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,300px),1fr));gap:16px}
+nav.tabs{position:fixed;left:0;right:0;bottom:0;display:grid;grid-template-columns:repeat(5,minmax(0,1fr));background:var(--bg);border-top:1px solid var(--line);padding-bottom:env(safe-area-inset-bottom,0px);z-index:5}
+nav.tabs a{display:flex;flex-direction:column;align-items:center;gap:2px;padding:8px 2px 9px;font-size:12.5px;text-decoration:none;color:var(--mute);min-height:56px;justify-content:center}
+nav.tabs a svg{width:24px;height:24px;stroke:currentColor;fill:none;stroke-width:1.6}
+nav.tabs a.on{color:var(--ink)}nav.tabs a.on svg{stroke:var(--gold)}
+.top{background:var(--litsoft);padding-top:max(22px,env(safe-area-inset-top,0px))}
+.top p{margin:6px 0 0;color:var(--mute)}
+.chips{display:flex;gap:8px;overflow-x:auto;padding:2px 0 6px;scrollbar-width:none}
+.chips button{flex:none;border:1px solid var(--line);background:var(--bg);border-radius:99px;min-height:40px;padding:0 15px;font-size:15px}
+.chips button.on{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+details.pr{border-bottom:1px solid var(--line)}
+details.pr summary{list-style:none;display:flex;justify-content:space-between;align-items:center;gap:10px;padding:15px 2px;cursor:pointer;font-size:18px;font-weight:600}
+details.pr summary::-webkit-details-marker{display:none}
+details.pr summary::after{content:"+";font-size:24px;color:var(--gold);font-weight:400}
+details.pr[open] summary::after{content:"–"}
+.ptxt{white-space:pre-line;padding:0 2px 18px;font-size:18px;line-height:1.65}
+.ptxt .vr{color:var(--gold);font-weight:600}
+.sec{font-family:Cinzel,serif;font-size:15px;color:var(--gold);margin:28px 0 4px}
+.toggle{display:inline-flex;border:1px solid var(--line);border-radius:99px;overflow:hidden;margin-top:14px}
+.toggle button{border:0;background:transparent;min-height:40px;padding:0 16px;font-size:15px}
+.toggle button.on{background:var(--ink);color:var(--bg)}
+/* chapelet */
+.ros{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.1fr);gap:22px;align-items:start}
+@media(max-width:640px){.ros{grid-template-columns:minmax(0,1fr)}#rsvg{max-width:230px!important}}
+#rsvg{width:100%;max-width:340px;margin:0 auto;display:block;cursor:pointer;touch-action:manipulation}
+#rsvg circle{transition:fill .2s}
+@media(prefers-reduced-motion:reduce){#rsvg circle{transition:none}}
+.step{font-size:14px;color:var(--mute)}
+.mys{font-family:Cinzel,serif;font-size:22px;margin:4px 0}
+.prog{height:6px;background:var(--line);border-radius:3px;overflow:hidden;margin:12px 0}
+.prog div{height:100%;background:var(--gold)}
+.rbtn{display:grid;grid-template-columns:1fr 2fr;gap:10px;margin-top:14px}
+.rbtn button{min-height:54px;border-radius:14px;border:1px solid var(--line);background:var(--bg);font-size:17px}
+.rbtn button.go{background:var(--ink);color:var(--bg);border-color:var(--ink);font-weight:600}
+/* bible */
+.search{width:100%;min-height:48px;border-radius:12px;border:1px solid var(--line);background:var(--bg);padding:0 14px;font-size:16px;margin:12px 0 6px}
+.bk{display:grid;grid-template-columns:3em minmax(0,1fr) auto;gap:12px;align-items:center;width:100%;text-align:start;background:none;border:0;border-bottom:1px solid var(--line);padding:12px 2px}
+.bk .ab{font-family:Cinzel,serif;font-size:14px;color:var(--gold)}
+.bk .nm{font-weight:600}
+.bk .sm{display:block;font-size:14px;color:var(--mute);font-weight:400;line-height:1.35;margin-top:2px}
+.bk .ch{font-size:13px;color:var(--mute);text-align:end}
+.mini{height:4px;background:var(--line);border-radius:2px;margin-top:6px;width:56px;overflow:hidden;margin-left:auto}
+.mini div{height:100%;background:var(--gold)}
+.dc{font-size:12.5px;border:1px solid var(--gold);color:var(--gold);border-radius:99px;padding:0 7px;margin-left:6px;font-weight:400;white-space:nowrap}
+dialog{border:0;border-radius:20px 20px 0 0;padding:0;width:100%;max-width:720px;max-height:88vh;margin:auto auto 0;background:var(--bg);color:var(--ink)}
+dialog::backdrop{background:rgb(0 0 0/.45)}
+.dlg{padding:22px max(18px,4vw) calc(22px + env(safe-area-inset-bottom,0px))}
+.dlg .x{float:right;width:44px;height:44px;border-radius:50%;border:1px solid var(--line);background:var(--bg);font-size:20px}
+.chg{display:grid;grid-template-columns:repeat(auto-fill,minmax(44px,1fr));gap:6px;margin:14px 0}
+.chg button{height:44px;border-radius:10px;border:1px solid var(--line);background:var(--bg);font-size:15px}
+.chg button.rd{background:var(--gold);color:#fff;border-color:var(--gold)}
+/* histoire */
+.tl{list-style:none;padding:0;margin:8px 0 0;position:relative}
+.tl::before{content:"";position:absolute;left:5.4em;top:0;bottom:0;width:2px;background:var(--line)}
+.tl li{display:grid;grid-template-columns:4.6em minmax(0,1fr);gap:1.6em;padding:10px 0;position:relative}
+.tl li::after{content:"";position:absolute;left:calc(5.4em - 5px);top:18px;width:12px;height:12px;border-radius:50%;background:var(--c,var(--gold));border:2px solid var(--bg)}
+.tl .yr{font-size:14px;color:var(--mute);text-align:end;line-height:1.3;padding-top:3px}
+.tl b{display:block;font-size:17px}
+.tl p{margin:2px 0 0;font-size:15.5px;color:var(--mute)}
+.tl .rf{font-size:14px;color:var(--gold)}
+.era{font-family:Cinzel,serif;font-size:14px;color:var(--ink);padding:18px 0 4px 7em}
+.quiz .q{font-size:20px;margin:10px 0 14px}
+.opts{display:grid;gap:8px}
+.opts button{min-height:50px;text-align:start;padding:10px 16px;border-radius:12px;border:1px solid var(--line);background:var(--bg);font-size:16.5px}
+.opts button.ok{background:#2f6b3a;color:#fff;border-color:#2f6b3a}
+.opts button.ko{background:#a3172a;color:#fff;border-color:#a3172a}
+.expl{margin-top:12px;font-size:15.5px}
+.rd{font-size:var(--fs,18px);line-height:1.7;max-width:70ch}
+.rd h4{font-family:Cinzel,serif;font-size:15px;color:var(--gold);margin:22px 0 2px;font-weight:500}
+.rd .ref{font-size:14px;color:var(--mute);margin-bottom:6px}
+.rd .tt{font-style:italic;color:var(--mute);margin:0 0 10px}
+.rd sup,.rd .vn{color:var(--gold);font-size:.68em;font-weight:600;margin-right:3px;vertical-align:super;line-height:0}
+.rd .rf{font-weight:600}
+.rd mark{background:color-mix(in srgb,var(--gold) 30%,transparent);color:inherit}
+#reader{position:fixed;inset:0;z-index:20;background:var(--bg);display:flex;flex-direction:column}
+#reader[hidden]{display:none}
+.rh{display:flex;align-items:center;gap:8px;padding:max(10px,env(safe-area-inset-top,0px)) 12px 10px;border-bottom:1px solid var(--line)}
+.rh>div{flex:1;line-height:1.25}.rh b{display:block;font-family:Cinzel,serif;font-size:18px}
+.rh button{min-width:44px;height:44px;border-radius:12px;border:1px solid var(--line);background:var(--bg);font-size:17px}
+.rh #rdx{font-size:26px;border:0}
+.rbody{overflow-y:auto;flex:1;padding:18px max(18px,5vw) calc(30px + env(safe-area-inset-bottom,0px))}
+.rbody .rd{margin:0 auto}
+.rfoot{display:flex;flex-wrap:wrap;gap:10px;justify-content:space-between;max-width:70ch;margin:26px auto 0}
+.rfoot button{min-height:48px;border-radius:12px;border:1px solid var(--line);background:var(--bg);padding:0 16px;font-size:16px}
+.rfoot button.go{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.hit{display:block;width:100%;text-align:start;background:none;border:0;border-bottom:1px solid var(--line);padding:12px 2px;font-size:16px}
+.hit b{color:var(--gold);font-weight:600;font-size:14px;display:block}
+.offline{background:var(--card);border-radius:12px;padding:14px 16px;color:var(--mute);font-size:15.5px}
+footer{font-size:13.5px;color:var(--mute);text-align:center;padding:24px 16px 8px}
+</style>
+</head>
+<body>
+<main>
+
+<!-- AUJOURD'HUI -->
+<section class="view" id="v-jour">
+  <div class="hero band">
+    <div class="wrap">
+      <div>
+        <div class="datebar">
+          <button id="prev" aria-label="Jour précédent">‹</button>
+          <span class="d" id="dlabel"></span>
+          <button id="next" aria-label="Jour suivant">›</button>
+        </div>
+        <h1 id="title">Missel de poche</h1>
+        <div class="sub" id="subt"></div>
+        <div id="tags"></div>
+        <div class="acts">
+          <a class="btn" href="#lect" id="golect">Lectures de la messe</a>
+          <button class="btn ghost" id="goheures">Liturgie des heures</button>
+          <button class="btn ghost" id="today" hidden>Revenir à aujourd'hui</button>
+        </div>
+      </div>
+      <div id="heroart" aria-hidden="true"></div>
+    </div>
+  </div>
+  <div class="band" id="lect"><div class="wrap">
+    <h2>Lectures de la messe</h2>
+    <div class="chips" id="lmass"></div>
+    <div class="chips" id="ltabs"></div>
+    <article class="rd" id="ltext"><p class="muted">Chargement des lectures…</p></article>
+    <h3 class="muted" style="margin-top:26px">Liturgie des heures</h3>
+    <div class="acts" id="offs" style="margin-top:10px"></div>
+  </div></div>
+  <div class="band" style="padding-top:0"><div class="wrap">
+    <div id="memo" class="card" hidden style="margin-bottom:16px"></div>
+    <h3 class="muted">L'année liturgique</h3>
+    <div class="year" id="ybar" role="img" aria-label="Position dans l'année liturgique"></div>
+    <div class="ylab" id="ylab"></div>
+    <div class="grid2" style="margin-top:28px">
+      <div>
+        <h2>Prochaines fêtes</h2>
+        <ul class="next" id="nextl"></ul>
+      </div>
+      <div>
+        <h2>Parole du jour</h2>
+        <div class="card"><blockquote id="verse"></blockquote></div>
+        
+      </div>
+    </div>
+  </div></div>
+</section>
+
+<!-- PRIERES -->
+<section class="view" id="v-prieres">
+  <div class="top band"><div class="wrap">
+    <h1>Prières</h1>
+    <p>Les prières de toujours, et l'ordinaire de la messe.</p>
+    <div class="toggle" role="group" aria-label="Langue"><button id="lfr" class="on">Français</button><button id="lla">Latin</button></div>
+  </div></div>
+  <div class="band"><div class="wrap" id="plist"></div></div>
+</section>
+
+<!-- CHAPELET -->
+<section class="view" id="v-chapelet">
+  <div class="top band"><div class="wrap">
+    <h1>Chapelet</h1>
+    <p id="rsub">Touchez le chapelet ou « Suivant » pour avancer, grain après grain.</p>
+    <div class="chips" id="rset" style="margin-top:12px"></div>
+  </div></div>
+  <div class="band"><div class="wrap ros">
+    <svg id="rsvg" viewBox="0 0 300 430" role="img" aria-label="Chapelet"></svg>
+    <div>
+      <div class="step" id="rstep"></div>
+      <div class="mys" id="rmys"></div>
+      <div class="small muted" id="rref"></div>
+      <div class="prog"><div id="rprog"></div></div>
+      <div class="card ptxt" id="rtxt" style="padding:16px 18px"></div>
+      <div class="rbtn"><button id="rback">Précédent</button><button id="rnext" class="go">Suivant</button></div>
+      <p style="text-align:center"><button id="rreset" class="btn ghost" style="color:var(--mute)">Recommencer</button></p>
+    </div>
+  </div></div>
+</section>
+
+<!-- BIBLE -->
+<section class="view" id="v-bible">
+  <div class="top band"><div class="wrap">
+    <h1>La Bible</h1>
+    <p id="bstat"></p>
+    <div class="prog" style="max-width:420px"><div id="bprog"></div></div>
+    <input class="search" id="bq" type="search" placeholder="Chercher un livre (ex. Isaïe, Jn, sagesse)" aria-label="Chercher un livre">
+    <div class="chips" id="bf"></div>
+    <button class="btn ghost" id="bfull" style="margin-top:6px">Rechercher ce mot dans le texte de la Bible</button>
+  </div></div>
+  <div class="band" id="bres" hidden><div class="wrap"><h2 id="bresh"></h2><div id="bresl"></div></div></div>
+  <div class="band"><div class="wrap" id="blist"></div></div>
+</section>
+
+<!-- HISTOIRE -->
+<section class="view" id="v-histoire">
+  <div class="top band"><div class="wrap">
+    <h1>Histoire</h1>
+    <p>D'Abraham à nos jours : l'histoire du salut et celle du texte biblique.</p>
+    <div class="chips" id="hf" style="margin-top:12px"></div>
+  </div></div>
+  <div class="band"><div class="wrap">
+    <ul class="tl" id="tl"></ul>
+    <h2 style="margin-top:40px">Quiz biblique</h2>
+    <div class="card quiz" id="quiz"></div>
+  </div></div>
+</section>
+
+<footer>Calendrier calculé selon le calendrier romain général et le propre de France. Lectures et offices : textes liturgiques © AELF, chargés depuis api.aelf.org. Bible : traduction du chanoine Crampon (1923), domaine public. Dates historiques anciennes : approximatives.</footer>
+</main>
+
+<nav class="tabs" aria-label="Sections">
+  <a href="#jour" data-v="jour"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="4"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3M5 5l2 2M17 17l2 2M5 19l2-2M17 7l2-2"/></svg>Jour</a>
+  <a href="#prieres" data-v="prieres"><svg viewBox="0 0 24 24"><path d="M12 3v18M7 8h10"/></svg>Prières</a>
+  <a href="#chapelet" data-v="chapelet"><svg viewBox="0 0 24 24"><circle cx="12" cy="9" r="6"/><path d="M12 15v3M10 19.5h4M12 18v4"/></svg>Chapelet</a>
+  <a href="#bible" data-v="bible"><svg viewBox="0 0 24 24"><path d="M4 5c3-1.5 5.5-1.5 8 0v15c-2.5-1.5-5-1.5-8 0zM20 5c-3-1.5-5.5-1.5-8 0v15c2.5-1.5 5-1.5 8 0z"/></svg>Bible</a>
+  <a href="#histoire" data-v="histoire"><svg viewBox="0 0 24 24"><path d="M5 4v16M5 6h10l-2 3 2 3H5"/></svg>Histoire</a>
+</nav>
+
+<section id="reader" hidden>
+  <header class="rh"><button id="rdx" aria-label="Retour">‹</button><div><b id="rdt"></b><span id="rds" class="small muted"></span></div><button id="rdm" aria-label="Réduire le texte">A−</button><button id="rdp" aria-label="Agrandir le texte">A+</button></header>
+  <div class="rbody"><article class="rd" id="rdc"></article><div class="rfoot" id="rdf"></div></div>
+</section>
+<dialog id="dlg"><div class="dlg" id="dlgc"></div></dialog>
+
+<script>
+{
+/* ---------- utilitaires ---------- */
+const $=i=>document.getElementById(i);
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const store={get(k,d){try{const v=localStorage.getItem("missel."+k);return v?JSON.parse(v):d}catch(e){return d}},set(k,v){try{localStorage.setItem("missel."+k,JSON.stringify(v))}catch(e){}}};
+const D=(y,m,d)=>new Date(y,m-1,d);
+const add=(d,n)=>new Date(d.getFullYear(),d.getMonth(),d.getDate()+n);
+const diff=(a,b)=>Math.round((a-b)/864e5);
+const sunOnBefore=d=>add(d,-d.getDay());
+const same=(a,b)=>a.getFullYear()==b.getFullYear()&&a.getMonth()==b.getMonth()&&a.getDate()==b.getDate();
+const key=d=>String(d.getMonth()+1).padStart(2,"0")+String(d.getDate()).padStart(2,"0");
+const iso=d=>d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0");
+const JOURS=["dimanche","lundi","mardi","mercredi","jeudi","vendredi","samedi"];
+const MOIS=["janvier","février","mars","avril","mai","juin","juillet","août","septembre","octobre","novembre","décembre"];
+const MABR=["janv.","févr.","mars","avr.","mai","juin","juil.","août","sept.","oct.","nov.","déc."];
+const cap=s=>s.charAt(0).toUpperCase()+s.slice(1);
+const ord=n=>n==1?"1er":n+"e";
+const ordf=n=>n==1?"1re":n+"e";
+const fdate=d=>cap(JOURS[d.getDay()])+" "+(d.getDate()==1?"1er":d.getDate())+" "+MOIS[d.getMonth()]+" "+d.getFullYear();
+const COL={v:["#5b2a86","#fff","Violet"],r:["#a3172a","#fff","Rouge"],w:["#ffffff","#1d1a17","Blanc"],g:["#2f6b3a","#fff","Vert"],p:["#d9779f","#2a0f1c","Rose"]};
+
+/* ---------- calendrier liturgique ---------- */
+function easter(y){const a=y%19,b=Math.floor(y/100),c=y%100,d=Math.floor(b/4),e=b%4,f=Math.floor((b+8)/25),g=Math.floor((b-f+1)/3),h=(19*a+b-d-g+15)%30,i=Math.floor(c/4),k=c%4,l=(32+2*e+2*i-h-k)%7,m=Math.floor((a+11*h+22*l)/451),x=h+l-7*m+114;return D(y,Math.floor(x/31),x%31+1)}
+const advent=y=>add(sunOnBefore(D(y,12,24)),-21);
+const epiphany=y=>sunOnBefore(D(y,1,8));
+const baptism=y=>{const e=epiphany(y);return e.getDate()>=7?add(e,1):add(e,7)};
+
+/* rang : S solennité, L fête du Seigneur, F fête, M mémoire obligatoire, m mémoire facultative ; couleur r rouge, sinon blanc */
+const FIXED=`0101|S|w|Sainte Marie, Mère de Dieu
+0102|M|w|Saints Basile le Grand et Grégoire de Nazianze
+0103|m|w|Sainte Geneviève
+0107|m|w|Saint Raymond de Peñafort
+0113|m|w|Saint Hilaire
+0117|M|w|Saint Antoine, abbé
+0120|m|r|Saint Fabien ; saint Sébastien
+0121|M|r|Sainte Agnès
+0122|m|r|Saint Vincent
+0124|M|w|Saint François de Sales
+0125|F|w|Conversion de saint Paul
+0126|M|w|Saints Timothée et Tite
+0127|m|w|Sainte Angèle Merici
+0128|M|w|Saint Thomas d'Aquin
+0131|M|w|Saint Jean Bosco
+0202|L|w|Présentation du Seigneur au Temple
+0203|m|r|Saint Blaise
+0205|M|r|Sainte Agathe
+0206|M|r|Saint Paul Miki et ses compagnons
+0208|m|w|Sainte Joséphine Bakhita
+0210|M|w|Sainte Scholastique
+0211|m|w|Notre-Dame de Lourdes
+0214|F|w|Saints Cyrille et Méthode, patrons de l'Europe
+0218|m|w|Sainte Bernadette
+0221|m|w|Saint Pierre Damien
+0222|F|w|Chaire de saint Pierre
+0223|M|r|Saint Polycarpe
+0307|M|r|Saintes Perpétue et Félicité
+0308|m|w|Saint Jean de Dieu
+0317|m|w|Saint Patrick
+0318|m|w|Saint Cyrille de Jérusalem
+0319|S|w|Saint Joseph, époux de la Vierge Marie
+0325|S|w|Annonciation du Seigneur
+0402|m|w|Saint François de Paule
+0407|M|w|Saint Jean-Baptiste de La Salle
+0411|M|r|Saint Stanislas
+0421|m|w|Saint Anselme
+0423|m|r|Saint Georges
+0425|F|r|Saint Marc, évangéliste
+0428|m|w|Saint Louis-Marie Grignion de Montfort ; saint Pierre Chanel
+0429|F|w|Sainte Catherine de Sienne, patronne de l'Europe
+0430|m|w|Saint Pie V
+0501|m|w|Saint Joseph, travailleur
+0502|M|w|Saint Athanase
+0503|F|r|Saints Philippe et Jacques, apôtres
+0513|m|w|Notre-Dame de Fatima
+0514|F|r|Saint Matthias, apôtre
+0520|m|w|Saint Bernardin de Sienne
+0522|m|w|Sainte Rita de Cascia
+0526|M|w|Saint Philippe Néri
+0530|M|w|Sainte Jeanne d'Arc, patronne secondaire de la France
+0531|F|w|Visitation de la Vierge Marie
+0601|M|r|Saint Justin
+0603|M|r|Saint Charles Lwanga et ses compagnons
+0605|M|r|Saint Boniface
+0609|m|w|Saint Éphrem
+0611|M|r|Saint Barnabé, apôtre
+0613|M|w|Saint Antoine de Padoue
+0621|M|w|Saint Louis de Gonzague
+0622|m|r|Saints Jean Fisher et Thomas More
+0624|S|w|Nativité de saint Jean-Baptiste
+0628|M|r|Saint Irénée de Lyon
+0629|S|r|Saint Pierre et saint Paul, apôtres
+0630|m|r|Premiers martyrs de l'Église de Rome
+0703|F|r|Saint Thomas, apôtre
+0706|m|r|Sainte Maria Goretti
+0711|F|w|Saint Benoît, patron de l'Europe
+0715|M|w|Saint Bonaventure
+0716|m|w|Notre-Dame du Mont-Carmel
+0722|F|w|Sainte Marie-Madeleine
+0723|F|w|Sainte Brigitte, patronne de l'Europe
+0725|F|r|Saint Jacques, apôtre
+0726|M|w|Sainte Anne et saint Joachim
+0729|M|w|Sainte Marthe, sainte Marie et saint Lazare
+0731|M|w|Saint Ignace de Loyola
+0801|M|w|Saint Alphonse-Marie de Liguori
+0802|m|w|Saint Pierre-Julien Eymard
+0804|M|w|Saint Jean-Marie Vianney, curé d'Ars
+0806|L|w|Transfiguration du Seigneur
+0808|M|w|Saint Dominique
+0809|F|r|Sainte Thérèse-Bénédicte de la Croix (Edith Stein), patronne de l'Europe
+0810|F|r|Saint Laurent
+0811|M|w|Sainte Claire
+0814|M|r|Saint Maximilien Kolbe
+0815|S|w|Assomption de la Vierge Marie
+0819|m|w|Saint Jean Eudes
+0820|M|w|Saint Bernard
+0821|M|w|Saint Pie X
+0822|M|w|La Vierge Marie, Reine
+0824|F|r|Saint Barthélemy, apôtre
+0825|M|w|Saint Louis
+0827|M|w|Sainte Monique
+0828|M|w|Saint Augustin
+0829|M|r|Martyre de saint Jean-Baptiste
+0903|M|w|Saint Grégoire le Grand
+0908|F|w|Nativité de la Vierge Marie
+0913|M|w|Saint Jean Chrysostome
+0914|L|r|La Croix glorieuse
+0915|M|w|Notre-Dame des Douleurs
+0916|M|r|Saint Corneille et saint Cyprien
+0920|M|r|Saints André Kim, Paul Chong et leurs compagnons
+0921|F|r|Saint Matthieu, apôtre et évangéliste
+0923|M|w|Saint Pio de Pietrelcina
+0927|M|w|Saint Vincent de Paul
+0929|F|w|Saints Michel, Gabriel et Raphaël, archanges
+0930|M|w|Saint Jérôme
+1001|M|w|Sainte Thérèse de l'Enfant-Jésus
+1002|M|w|Les saints Anges gardiens
+1004|M|w|Saint François d'Assise
+1006|m|w|Saint Bruno
+1007|M|w|Notre-Dame du Rosaire
+1009|m|r|Saint Denis et ses compagnons
+1011|m|w|Saint Jean XXIII
+1015|M|w|Sainte Thérèse d'Avila
+1016|m|w|Sainte Marguerite-Marie Alacoque
+1017|M|r|Saint Ignace d'Antioche
+1018|F|r|Saint Luc, évangéliste
+1022|m|w|Saint Jean-Paul II
+1028|F|r|Saint Simon et saint Jude, apôtres
+1101|S|w|Tous les saints
+1102|X|v|Commémoration de tous les fidèles défunts
+1104|M|w|Saint Charles Borromée
+1109|L|w|Dédicace de la basilique du Latran
+1110|M|w|Saint Léon le Grand
+1111|M|w|Saint Martin de Tours
+1112|M|r|Saint Josaphat
+1115|m|w|Saint Albert le Grand
+1117|M|w|Sainte Élisabeth de Hongrie
+1121|M|w|Présentation de la Vierge Marie
+1122|M|r|Sainte Cécile
+1124|M|r|Saint André Dung-Lac et ses compagnons
+1125|m|r|Sainte Catherine d'Alexandrie
+1130|F|r|Saint André, apôtre
+1203|M|w|Saint François Xavier
+1204|m|w|Saint Jean de Damas
+1206|m|w|Saint Nicolas
+1207|M|w|Saint Ambroise
+1208|S|w|Immaculée Conception de la Vierge Marie
+1209|m|w|Saint Juan Diego
+1212|m|w|Notre-Dame de Guadalupe
+1213|M|r|Sainte Lucie
+1214|M|w|Saint Jean de la Croix
+1221|m|w|Saint Pierre Canisius
+1226|F|r|Saint Étienne, premier martyr
+1227|F|w|Saint Jean, apôtre et évangéliste
+1228|F|r|Les saints Innocents
+1229|m|r|Saint Thomas Becket
+1231|m|w|Saint Sylvestre Ier`.split("\n").map(l=>{const[k,r,c,n]=l.split("|");return{k,r,c,n}});
+const RANK={S:3,X:3,L:5,F:7,M:10,m:12};
+const RLAB={S:"Solennité",X:"Commémoration",L:"Fête",F:"Fête",M:"Mémoire",m:"Mémoire facultative"};
+
+const ycache={};
+function yearData(y){
+  if(ycache[y])return ycache[y];
+  const E=easter(y),adv=advent(y),ep=epiphany(y),bap=baptism(y),xm=D(y,12,25);
+  const mov={};
+  const put=(d,o)=>{mov[iso(d)]=o};
+  put(add(E,-46),{n:"Mercredi des Cendres",rank:2,c:"v",t:"Début du Carême"});
+  put(add(E,-7),{n:"Dimanche des Rameaux et de la Passion du Seigneur",rank:2,c:"r"});
+  ["Lundi","Mardi","Mercredi"].forEach((j,i)=>put(add(E,-6+i),{n:j+" saint",rank:2,c:"v"}));
+  put(add(E,-3),{n:"Jeudi saint",rank:1,c:"w",t:"Messe en mémoire de la Cène du Seigneur"});
+  put(add(E,-2),{n:"Vendredi saint",rank:1,c:"r",t:"Célébration de la Passion du Seigneur · jeûne et abstinence"});
+  put(add(E,-1),{n:"Samedi saint",rank:1,c:"v",t:"Veillée pascale dans la nuit sainte"});
+  put(E,{n:"Dimanche de Pâques",rank:1,c:"w",t:"La Résurrection du Seigneur",S:1});
+  ["Lundi","Mardi","Mercredi","Jeudi","Vendredi","Samedi"].forEach((j,i)=>put(add(E,1+i),{n:j+" dans l'octave de Pâques",rank:2,c:"w"}));
+  put(add(E,7),{n:"2e dimanche de Pâques",rank:2,c:"w",t:"Dimanche de la Divine Miséricorde"});
+  put(add(E,39),{n:"Ascension du Seigneur",rank:2,c:"w",S:1});
+  put(add(E,49),{n:"Dimanche de la Pentecôte",rank:2,c:"r",S:1});
+  put(add(E,50),{n:"La Bienheureuse Vierge Marie, Mère de l'Église",rank:10,c:"w",r:"M"});
+  put(add(E,56),{n:"La Sainte Trinité",rank:3,c:"w",S:1});
+  put(add(E,63),{n:"Le Saint-Sacrement du Corps et du Sang du Christ",rank:3,c:"w",S:1});
+  put(add(E,68),{n:"Le Sacré-Cœur de Jésus",rank:3,c:"w",S:1});
+  put(add(E,69),{n:"Le Cœur immaculé de Marie",rank:10,c:"w",r:"M"});
+  put(add(adv,-7),{n:"Notre-Seigneur Jésus Christ, Roi de l'univers",rank:3,c:"w",S:1});
+  put(xm,{n:"Nativité du Seigneur",rank:2,c:"w",t:"Noël",S:1});
+  put(xm.getDay()==0?D(y,12,30):add(sunOnBefore(xm),7),{n:"La Sainte Famille de Jésus, Marie et Joseph",rank:5,c:"w",F:1});
+  put(ep,{n:"Épiphanie du Seigneur",rank:2,c:"w",S:1});
+  put(bap,{n:"Baptême du Seigneur",rank:5,c:"w",F:1});
+  // fêtes fixes, avec transferts
+  const fx={};
+  for(const f of FIXED){
+    let d=D(y,+f.k.slice(0,2),+f.k.slice(2));const rk=RANK[f.r];
+    if(f.r=="S"){
+      if(f.k=="0319"&&d>=add(E,-7)&&d<=add(E,7))d=add(E,-8);
+      else if(f.k=="0624"&&mov[iso(d)]&&mov[iso(d)].rank<=3)d=add(d,-1);
+      else{let guard=0;while(guard++<20){const b=baseDay(d,y);const m=mov[iso(d)];if(b.rank<=2||(m&&m.rank<=3))d=add(d,1);else break}}
+    }
+    (fx[iso(d)]=fx[iso(d)]||[]).push({n:f.n,rank:rk,c:f.c,r:f.r});
+  }
+  return ycache[y]={E,adv,ep,bap,mov,fx};
+}
+function season(d){
+  const y=d.getFullYear(),E=easter(y),adv=advent(y),bap=baptism(y),ash=add(E,-46),pent=add(E,49),dow=d.getDay();
+  if(d>=adv&&d<D(y,12,25))return{s:"avent",w:Math.floor(diff(sunOnBefore(d),adv)/7)+1};
+  if(d>=D(y,12,25)||d<=bap)return{s:"noel"};
+  if(d<ash){const ref=bap.getDay()==0?bap:add(bap,-1);return{s:"to",w:Math.floor(diff(sunOnBefore(d),ref)/7)+1}}
+  if(d<add(E,-3)){if(d<add(E,-42))return{s:"careme",w:0};return{s:"careme",w:Math.floor(diff(sunOnBefore(d),add(E,-42))/7)+1}}
+  if(d<E)return{s:"triduum"};
+  if(d<=pent)return{s:"paques",w:Math.floor(diff(sunOnBefore(d),E)/7)+1};
+  return{s:"to",w:34-Math.floor(diff(add(adv,-7),sunOnBefore(d))/7)};
+}
+const SNAME={avent:"Temps de l'Avent",noel:"Temps de Noël",to:"Temps ordinaire",careme:"Temps du Carême",triduum:"Triduum pascal",paques:"Temps pascal"};
+function baseDay(d){
+  const s=season(d),dow=d.getDay(),J=cap(JOURS[dow]);
+  let n,rank=13,c="g";
+  if(s.s=="avent"){c="v";
+    if(dow==0){n=ord(s.w)+" dimanche de l'Avent"+(s.w==3?" (Gaudete)":"");rank=2;if(s.w==3)c="p"}
+    else if(d.getDate()>=17){n=J+" "+d.getDate()+" décembre, férie privilégiée de l'Avent";rank=9}
+    else n=J+" de la "+ordf(s.w)+" semaine de l'Avent";
+  }else if(s.s=="noel"){c="w";
+    const y=d.getFullYear();
+    if(d.getMonth()==11){n=(d.getDate()-24)+"e jour dans l'octave de la Nativité";rank=dow==0?6:9}
+    else if(d<epiphany(y)){n=J+" du temps de Noël";rank=dow==0?6:13}
+    else{n=J+" après l'Épiphanie";rank=13}
+  }else if(s.s=="to"){
+    if(dow==0){n=ord(s.w)+" dimanche du temps ordinaire";rank=6}
+    else n=J+" de la "+ordf(s.w)+" semaine du temps ordinaire";
+  }else if(s.s=="careme"){c="v";
+    if(s.w==0){n=J+" après les Cendres";rank=9}
+    else if(dow==0){n=ord(s.w)+" dimanche de Carême"+(s.w==4?" (Laetare)":"");rank=2;if(s.w==4)c="p"}
+    else{n=J+" de la "+ordf(s.w)+" semaine de Carême";rank=9}
+  }else if(s.s=="paques"){c="w";
+    if(dow==0){n=ord(s.w)+" dimanche de Pâques";rank=2}
+    else n=J+" de la "+ordf(s.w)+" semaine de Pâques";
+  }else{n="Triduum pascal";rank=1;c="v"}
+  return{n,rank,c,s};
+}
+function liturgy(d){
+  const y=d.getFullYear(),yd=yearData(y),b=baseDay(d),k=iso(d);
+  const cands=[];
+  if(yd.mov[k])cands.push(Object.assign({mov:1},yd.mov[k]));
+  (yd.fx[k]||[]).forEach(f=>cands.push(f));
+  // les dimanches de l'Avent, du Carême et de Pâques l'emportent sur tout sauf ce qui est déjà déplacé
+  let win=null;
+  for(const c of cands)if(!win||c.rank<win.rank)win=c;
+  const res={base:b,season:b.s,title:b.n,color:b.c,rankLab:"",note:"",memo:[]};
+  if(win&&(win.rank<b.rank||win.mov&&win.rank<=b.rank)){
+    if(win.r=="m"){res.memo=cands.filter(c=>c.r=="m").map(c=>c.n);res.note="ou mémoire facultative"}
+    else{res.title=win.n;res.color=win.c;res.sub=b.n;res.rankLab=win.mov?(win.S?"Solennité":win.F?"Fête":win.r?RLAB[win.r]:""):RLAB[win.r];res.extra=win.t||"";
+      if(win.mov&&win.rank<=2)res.sub=SNAME[b.s.s]}
+  }else{
+    const lost=cands.filter(c=>c.r=="M"||c.r=="m"||c.r=="F");
+    if(lost.length&&(b.rank==9))res.memo=lost.map(c=>c.n),res.note="On peut faire mémoire de";
+    else if(lost.length&&b.rank<=6)res.memo=[];
+  }
+  if(b.s.s=="triduum"&&!yd.mov[k])res.title="Triduum pascal";
+  if(d.getMonth()==11&&d.getDate()==24&&b.rank)res.extra="Le soir : messe de la veille de Noël";
+  // cycles
+  const ly=d>=yd.adv?y+1:y;
+  res.cycle="ABC"[(ly-1)%3];res.ferial=ly%2?"I":"II";
+  return res;
+}
+
+/* ---------- vue Aujourd'hui ---------- */
+const VREF=[["Ps",119,105],["Mt",11,28],["Jn",3,16],["Ps",23,1],["Jn",14,6],["Lc",1,38],["Ph",4,4],["Mc",1,3],["Is",9,1],["Mt",6,33],["Mt",28,20],["1Co",13,4],["Mt",5,8],["Ps",51,12],["Mc",9,23],["Jn",6,68],["Is",41,10],["Lc",1,46],["Jn",1,14],["Jn",15,4],["Ps",27,1],["Jn",2,5],["1Th",5,18],["Jn",15,12]];
+const VERSES=[["Ta parole est la lumière de mes pas, la lampe de ma route.","Psaume 118 (119), 105"],["Venez à moi, vous tous qui peinez sous le poids du fardeau, et moi, je vous procurerai le repos.","Matthieu 11, 28"],["Dieu a tellement aimé le monde qu'il a donné son Fils unique.","Jean 3, 16"],["Le Seigneur est mon berger : je ne manque de rien.","Psaume 22 (23), 1"],["Je suis le chemin, la vérité et la vie.","Jean 14, 6"],["Voici la servante du Seigneur ; que tout m'advienne selon ta parole.","Luc 1, 38"],["Soyez toujours dans la joie du Seigneur ; le Seigneur est proche.","Philippiens 4, 4-5"],["Préparez le chemin du Seigneur, rendez droits ses sentiers.","Marc 1, 3"],["Le peuple qui marchait dans les ténèbres a vu se lever une grande lumière.","Isaïe 9, 1"],["Cherchez d'abord le royaume de Dieu et sa justice.","Matthieu 6, 33"],["Je suis avec vous tous les jours jusqu'à la fin du monde.","Matthieu 28, 20"],["L'amour prend patience ; l'amour rend service.","1 Corinthiens 13, 4"],["Heureux les cœurs purs, car ils verront Dieu.","Matthieu 5, 8"],["Crée en moi un cœur pur, ô mon Dieu.","Psaume 50 (51), 12"],["Tout est possible pour celui qui croit.","Marc 9, 23"],["Seigneur, à qui irions-nous ? Tu as les paroles de la vie éternelle.","Jean 6, 68"],["Ne crains pas, car je suis avec toi.","Isaïe 41, 10"],["Mon âme exalte le Seigneur, exulte mon esprit en Dieu, mon Sauveur.","Luc 1, 46-47"],["Le Verbe s'est fait chair, il a habité parmi nous.","Jean 1, 14"],["Demeurez en moi, comme moi en vous.","Jean 15, 4"],["Le Seigneur est ma lumière et mon salut ; de qui aurais-je crainte ?","Psaume 26 (27), 1"],["Faites tout ce qu'il vous dira.","Jean 2, 5"],["Rendez grâce en toute circonstance.","1 Thessaloniciens 5, 18"],["Aimez-vous les uns les autres comme je vous ai aimés.","Jean 15, 12"]];
+
+function hero(lit,d){
+  const s=lit.season.s,w=lit.season.w||0;
+  const ink="currentColor";
+  if(s=="avent"){
+    const lit4=d.getDay()==0?w:w; const cand=[0,1,2,3].map(i=>{const x=[70,130,190,250][i],y=[150,130,130,150][i],rose=i==2,on=i<lit4;
+      return `<g><rect x="${x-11}" y="${y-70}" width="22" height="78" rx="3" fill="${rose?"#e7a3bf":"#8b5cb5"}" stroke="rgba(0,0,0,.15)"/><rect x="${x-11}" y="${y-70}" width="7" height="78" rx="3" fill="rgba(255,255,255,.25)"/>${on?`<path d="M${x} ${y-104}c-9 13-9 22 0 26c9-4 9-13 0-26z" fill="#ffd36b"/><path d="M${x} ${y-94}c-4 7-4 11 0 13c4-2 4-6 0-13z" fill="#fff6d0"/><circle cx="${x}" cy="${y-86}" r="26" fill="#ffd36b" opacity=".18"/>`:`<line x1="${x}" y1="${y-70}" x2="${x}" y2="${y-78}" stroke="#222" stroke-width="2"/>`}</g>`}).join("");
+    return `<svg viewBox="0 0 320 230"><ellipse cx="160" cy="185" rx="140" ry="34" fill="rgba(0,0,0,.18)"/><ellipse cx="160" cy="165" rx="135" ry="40" fill="none" stroke="#2f5d34" stroke-width="26"/><ellipse cx="160" cy="165" rx="135" ry="40" fill="none" stroke="#3f7a45" stroke-width="12" stroke-dasharray="6 10"/>${[40,100,220,280].map((x,i)=>`<circle cx="${x}" cy="${[178,200,200,178][i]}" r="7" fill="#b3202f"/>`).join("")}${cand}</svg>`;
+  }
+  if(s=="paques"||s=="triduum"&&d.getDay()==0){
+    return `<svg viewBox="0 0 320 230"><circle cx="160" cy="60" r="70" fill="rgba(255,211,107,.18)"/><rect x="135" y="70" width="50" height="140" rx="4" fill="#fbf7ee" stroke="rgba(0,0,0,.18)"/><rect x="135" y="70" width="14" height="140" fill="rgba(0,0,0,.05)"/><path d="M160 92v60M140 112h40" stroke="#a3172a" stroke-width="5"/><text x="146" y="104" font-size="12" fill="#a3172a" font-family="serif">Α</text><text x="166" y="104" font-size="12" fill="#a3172a" font-family="serif">Ω</text><text x="160" y="185" font-size="13" fill="#a3172a" text-anchor="middle" font-family="serif">${d.getFullYear()}</text><path d="M160 22c-14 20-14 34 0 42c14-8 14-22 0-42z" fill="#ffd36b"/><path d="M160 38c-6 10-6 16 0 20c6-4 6-10 0-20z" fill="#fff6d0"/><rect x="118" y="210" width="84" height="12" rx="3" fill="#c9a227"/></svg>`;
+  }
+  const star=s=="noel"?`<path d="M250 30l6 18 19 0-15 11 6 18-16-11-16 11 6-18-15-11 19 0z" fill="#ffd36b"/><circle cx="250" cy="52" r="34" fill="#ffd36b" opacity=".15"/>`:"";
+  return `<svg viewBox="0 0 320 230">${star}<path d="M40 214h240" stroke="rgba(0,0,0,.2)" stroke-width="10" stroke-linecap="round"/><rect x="146" y="40" width="28" height="170" rx="3" fill="#c9a227"/><rect x="104" y="80" width="112" height="26" rx="3" fill="#c9a227"/><rect x="146" y="40" width="9" height="170" fill="rgba(255,255,255,.3)"/><rect x="104" y="80" width="112" height="8" fill="rgba(255,255,255,.3)"/>${[62,258].map(x=>`<rect x="${x-9}" y="130" width="18" height="80" rx="3" fill="#fbf7ee"/><path d="M${x} 104c-8 12-8 19 0 23c8-4 8-11 0-23z" fill="#ffd36b"/><rect x="${x-16}" y="204" width="32" height="8" rx="2" fill="#c9a227"/>`).join("")}</svg>`;
+}
+
+let off=0;
+function renderJour(){
+  const now=new Date(),d=add(new Date(now.getFullYear(),now.getMonth(),now.getDate()),off);
+  const L=liturgy(d),col=COL[L.color]||COL.g;
+  const root=document.documentElement.style;
+  root.setProperty("--lit",col[0]);root.setProperty("--litink",col[1]);
+  root.setProperty("--litsoft",`light-dark(color-mix(in srgb,${col[0]} ${L.color=="w"?"0%":"12%"},${L.color=="w"?"#f6f1e4":"#fff"}),color-mix(in srgb,${col[0]} 22%,#131116))`);
+  $("dlabel").textContent=(off==0?"Aujourd'hui · ":"")+fdate(d);
+  $("title").textContent=L.title;
+  $("subt").textContent=[L.rankLab,L.extra,L.sub].filter(Boolean).join(" · ");
+  const tags=[SNAME[L.season.s],"Couleur : "+col[2],"Année "+L.cycle+" (dimanches)","Année "+L.ferial+" (semaine)"];
+  $("tags").innerHTML=tags.map(t=>`<span class="tag">${esc(t)}</span>`).join("");
+  $("heroart").innerHTML=hero(L,d);
+  loadReadings(d);
+  $("today").hidden=off==0;
+  const m=$("memo");
+  if(L.memo.length){m.hidden=false;m.innerHTML=`<span class="muted small">${esc(L.note)}</span><br><b>${L.memo.map(esc).join(" — ")}</b>`}else m.hidden=true;
+  // barre de l'année liturgique
+  const y0=d>=advent(d.getFullYear())?d.getFullYear():d.getFullYear()-1,y1=y0+1;
+  const a0=advent(y0),a1=advent(y1),E=easter(y1),segs=[["Avent",a0,D(y0,12,25),"#5b2a86"],["Noël",D(y0,12,25),add(baptism(y1),1),"#e8dcb8"],["Ordinaire",add(baptism(y1),1),add(E,-46),"#2f6b3a"],["Carême",add(E,-46),add(E,-3),"#7c4aa8"],["Triduum",add(E,-3),E,"#a3172a"],["Pâques",E,add(E,50),"#f2d77a"],["Ordinaire",add(E,50),a1,"#2f6b3a"]];
+  const tot=diff(a1,a0);
+  $("ybar").innerHTML=segs.map(s=>`<div title="${s[0]}" style="width:${diff(s[2],s[1])/tot*100}%;background:${s[3]}"></div>`).join("")+`<span class="mk" style="left:calc(${diff(d,a0)/tot*100}% - 1px)"></span>`;
+  $("ylab").innerHTML=`<span>Avent ${y0}</span><span>Carême ${y1}</span><span>Pâques ${E.getDate()} ${MOIS[E.getMonth()]}</span><span>Christ Roi</span>`;
+  // prochaines fêtes
+  const out=[];
+  for(let i=1;i<200&&out.length<7;i++){const x=add(d,i),l=liturgy(x),b=l.base;
+    const big=l.title!=b.n&&(l.rankLab=="Solennité"||l.rankLab=="Fête"||/Cendres|Rameaux|Pâques|Pentecôte|Ascension|Nativité du Seigneur|Épiphanie|Vendredi saint|Jeudi saint/.test(l.title));
+    if(big||(/Cendres|Rameaux|Jeudi saint|Vendredi saint/.test(l.title)))out.push([x,l])}
+  $("nextl").innerHTML=out.map(([x,l])=>`<li><span class="dt">${x.getDate()} ${MABR[x.getMonth()]}<br>${JOURS[x.getDay()].slice(0,3)}.</span><span>${esc(l.title)}<span class="small muted" style="display:block">${esc(l.rankLab||SNAME[l.season.s])}</span></span><span class="dot" style="background:${COL[l.color][0]}"></span></li>`).join("");
+  const doy=Math.floor((d-D(d.getFullYear(),1,1))/864e5);const v=VERSES[(doy+d.getFullYear())%VERSES.length];
+  $("verse").innerHTML=`« ${esc(v[0])} »<cite>${esc(v[1])}</cite>`;
+  const vr=VREF[(doy+d.getFullYear())%VREF.length];
+  getBook(vr[0]).then(ch=>{const t=(ch[vr[1]-1].find(x=>x[0]==vr[2])||[])[1];if(t){$("verse").innerHTML=`« ${esc(t)} »<cite>${esc(BOOKS.find(b=>b.a==vr[0]).n)} ${vr[1]}, ${vr[2]} · Bible Crampon</cite>`;$("verse").onclick=()=>openReader(vr[0],vr[1],vr[2])}}).catch(()=>{});
+}
+$("prev").onclick=()=>{off--;renderJour();snap()};
+$("next").onclick=()=>{off++;renderJour();snap()};
+$("today").onclick=()=>{off=0;renderJour();snap()};
+
+/* ---------- prières ---------- */
+const P={
+pater:{t:"Notre Père",fr:`Notre Père, qui es aux cieux,
+que ton nom soit sanctifié,
+que ton règne vienne,
+que ta volonté soit faite sur la terre comme au ciel.
+Donne-nous aujourd'hui notre pain de ce jour.
+Pardonne-nous nos offenses,
+comme nous pardonnons aussi à ceux qui nous ont offensés.
+Et ne nous laisse pas entrer en tentation,
+mais délivre-nous du Mal.
+Amen.`,la:`Pater noster, qui es in caelis,
+sanctificetur nomen tuum.
+Adveniat regnum tuum.
+Fiat voluntas tua, sicut in caelo et in terra.
+Panem nostrum quotidianum da nobis hodie,
+et dimitte nobis debita nostra,
+sicut et nos dimittimus debitoribus nostris.
+Et ne nos inducas in tentationem,
+sed libera nos a malo.
+Amen.`},
+ave:{t:"Je vous salue Marie",fr:`Je vous salue, Marie, pleine de grâce ;
+le Seigneur est avec vous.
+Vous êtes bénie entre toutes les femmes,
+et Jésus, le fruit de vos entrailles, est béni.
+Sainte Marie, Mère de Dieu,
+priez pour nous, pauvres pécheurs,
+maintenant et à l'heure de notre mort.
+Amen.`,la:`Ave Maria, gratia plena,
+Dominus tecum.
+Benedicta tu in mulieribus,
+et benedictus fructus ventris tui, Iesus.
+Sancta Maria, Mater Dei,
+ora pro nobis peccatoribus,
+nunc et in hora mortis nostrae.
+Amen.`},
+gloria:{t:"Gloire au Père",fr:`Gloire au Père, et au Fils, et au Saint-Esprit,
+comme il était au commencement, maintenant et toujours,
+et dans les siècles des siècles.
+Amen.`,la:`Gloria Patri, et Filio, et Spiritui Sancto.
+Sicut erat in principio, et nunc, et semper,
+et in saecula saeculorum.
+Amen.`},
+credo:{t:"Je crois en Dieu (Symbole des Apôtres)",fr:`Je crois en Dieu, le Père tout-puissant,
+Créateur du ciel et de la terre.
+Et en Jésus Christ, son Fils unique, notre Seigneur,
+qui a été conçu du Saint-Esprit,
+est né de la Vierge Marie,
+a souffert sous Ponce Pilate,
+a été crucifié, est mort et a été enseveli,
+est descendu aux enfers,
+le troisième jour est ressuscité des morts,
+est monté aux cieux,
+est assis à la droite de Dieu le Père tout-puissant,
+d'où il viendra juger les vivants et les morts.
+Je crois en l'Esprit Saint,
+à la sainte Église catholique,
+à la communion des saints,
+à la rémission des péchés,
+à la résurrection de la chair,
+à la vie éternelle.
+Amen.`,la:`Credo in Deum, Patrem omnipotentem,
+Creatorem caeli et terrae.
+Et in Iesum Christum, Filium eius unicum, Dominum nostrum,
+qui conceptus est de Spiritu Sancto,
+natus ex Maria Virgine,
+passus sub Pontio Pilato,
+crucifixus, mortuus, et sepultus,
+descendit ad inferos,
+tertia die resurrexit a mortuis,
+ascendit ad caelos,
+sedet ad dexteram Dei Patris omnipotentis,
+inde venturus est iudicare vivos et mortuos.
+Credo in Spiritum Sanctum,
+sanctam Ecclesiam catholicam,
+sanctorum communionem,
+remissionem peccatorum,
+carnis resurrectionem,
+vitam aeternam.
+Amen.`},
+fatima:{t:"Ô mon Jésus",fr:`Ô mon Jésus, pardonnez-nous nos péchés,
+préservez-nous du feu de l'enfer,
+et conduisez au ciel toutes les âmes,
+surtout celles qui ont le plus besoin de votre miséricorde.`,la:`O mi Iesu, dimitte nobis debita nostra,
+libera nos ab igne inferni,
+conduc in caelum omnes animas,
+praesertim illas quae maxime indigent misericordia tua.`},
+salve:{t:"Salve Regina",fr:`Salut, ô Reine, Mère de miséricorde,
+notre vie, notre douceur, notre espérance, salut !
+Enfants d'Ève, exilés, nous crions vers vous ;
+vers vous nous soupirons, gémissant et pleurant
+dans cette vallée de larmes.
+Ô vous, notre avocate,
+tournez vers nous vos regards miséricordieux.
+Et, après cet exil, montrez-nous Jésus,
+le fruit béni de votre sein.
+Ô clémente, ô miséricordieuse, ô douce Vierge Marie.`,la:`Salve, Regina, mater misericordiae,
+vita, dulcedo et spes nostra, salve.
+Ad te clamamus, exsules filii Hevae.
+Ad te suspiramus, gementes et flentes
+in hac lacrimarum valle.
+Eia ergo, advocata nostra,
+illos tuos misericordes oculos ad nos converte.
+Et Iesum, benedictum fructum ventris tui,
+nobis post hoc exsilium ostende.
+O clemens, o pia, o dulcis Virgo Maria.`},
+angelus:{t:"Angélus",fr:`℣. L'ange du Seigneur apporta l'annonce à Marie,
+℟. Et elle conçut du Saint-Esprit.
+Je vous salue, Marie…
+℣. Voici la servante du Seigneur,
+℟. Qu'il me soit fait selon ta parole.
+Je vous salue, Marie…
+℣. Et le Verbe s'est fait chair,
+℟. Et il a habité parmi nous.
+Je vous salue, Marie…
+℣. Priez pour nous, sainte Mère de Dieu,
+℟. Afin que nous soyons rendus dignes des promesses du Christ.
+Prions. Que ta grâce, Seigneur notre Père, se répande en nos cœurs : par le message de l'ange, tu nous as fait connaître l'incarnation de ton Fils bien-aimé ; conduis-nous, par sa passion et par sa croix, jusqu'à la gloire de la résurrection. Par Jésus, le Christ, notre Seigneur. Amen.`,la:`℣. Angelus Domini nuntiavit Mariae,
+℟. Et concepit de Spiritu Sancto.
+Ave Maria…
+℣. Ecce ancilla Domini,
+℟. Fiat mihi secundum verbum tuum.
+Ave Maria…
+℣. Et Verbum caro factum est,
+℟. Et habitavit in nobis.
+Ave Maria…
+℣. Ora pro nobis, sancta Dei Genetrix,
+℟. Ut digni efficiamur promissionibus Christi.
+Oremus. Gratiam tuam, quaesumus, Domine, mentibus nostris infunde : ut qui, Angelo nuntiante, Christi Filii tui incarnationem cognovimus, per passionem eius et crucem ad resurrectionis gloriam perducamur. Per eundem Christum Dominum nostrum. Amen.`},
+regina:{t:"Regina Caeli (temps pascal)",fr:`Reine du ciel, réjouissez-vous, alléluia,
+car celui qu'il vous a été donné de porter, alléluia,
+est ressuscité comme il l'avait dit, alléluia.
+Priez Dieu pour nous, alléluia.`,la:`Regina caeli, laetare, alleluia.
+Quia quem meruisti portare, alleluia,
+resurrexit, sicut dixit, alleluia.
+Ora pro nobis Deum, alleluia.`},
+memorare:{t:"Souvenez-vous",fr:`Souvenez-vous, ô très miséricordieuse Vierge Marie,
+qu'on n'a jamais entendu dire qu'aucun de ceux
+qui ont eu recours à votre protection,
+imploré votre assistance ou réclamé vos suffrages,
+ait été abandonné.
+Animé d'une pareille confiance, ô Vierge des vierges, ô ma Mère,
+je cours vers vous, et, gémissant sous le poids de mes péchés,
+je me prosterne à vos pieds.
+Ô Mère du Verbe incarné, ne méprisez pas mes prières,
+mais écoutez-les favorablement et daignez les exaucer.
+Amen.`,la:`Memorare, o piissima Virgo Maria,
+non esse auditum a saeculo
+quemquam ad tua currentem praesidia,
+tua implorantem auxilia,
+tua petentem suffragia, esse derelictum.
+Ego tali animatus confidentia,
+ad te, Virgo virginum, Mater, curro,
+ad te venio, coram te gemens peccator assisto.
+Noli, Mater Verbi, verba mea despicere,
+sed audi propitia et exaudi.
+Amen.`},
+michel:{t:"Prière à saint Michel",fr:`Saint Michel Archange, défendez-nous dans le combat ;
+soyez notre secours contre la méchanceté et les embûches du démon.
+Que Dieu lui fasse sentir son empire, nous vous en supplions ;
+et vous, Prince de la milice céleste,
+par la force divine, repoussez en enfer Satan
+et les autres esprits mauvais
+qui rôdent dans le monde pour la perte des âmes.
+Amen.`,la:`Sancte Michael Archangele, defende nos in proelio,
+contra nequitiam et insidias diaboli esto praesidium.
+Imperet illi Deus, supplices deprecamur :
+tuque, Princeps militiae caelestis,
+Satanam aliosque spiritus malignos,
+qui ad perditionem animarum pervagantur in mundo,
+divina virtute, in infernum detrude.
+Amen.`},
+ange:{t:"Ange de Dieu",fr:`Ange de Dieu, qui êtes mon gardien,
+et à qui j'ai été confié par la bonté divine,
+éclairez-moi, protégez-moi,
+dirigez-moi et gouvernez-moi.
+Amen.`,la:`Angele Dei, qui custos es mei,
+me, tibi commissum pietate superna,
+illumina, custodi, rege et guberna.
+Amen.`},
+contrition:{t:"Acte de contrition",fr:`Mon Dieu, j'ai un très grand regret de vous avoir offensé,
+parce que vous êtes infiniment bon, infiniment aimable,
+et que le péché vous déplaît.
+Je prends la ferme résolution, avec le secours de votre sainte grâce,
+de ne plus vous offenser et de faire pénitence.`},
+confiteor:{t:"Je confesse à Dieu",fr:`Je confesse à Dieu tout-puissant,
+je reconnais devant vous, frères et sœurs,
+que j'ai péché en pensée, en parole, par action et par omission ;
+oui, j'ai vraiment péché.
+C'est pourquoi je supplie la Vierge Marie, les anges et tous les saints,
+et vous aussi, frères et sœurs,
+de prier pour moi le Seigneur notre Dieu.`,la:`Confiteor Deo omnipotenti
+et vobis, fratres,
+quia peccavi nimis cogitatione, verbo, opere et omissione :
+mea culpa, mea culpa, mea maxima culpa.
+Ideo precor beatam Mariam semper Virginem,
+omnes Angelos et Sanctos,
+et vos, fratres,
+orare pro me ad Dominum Deum nostrum.`},
+kyrie:{t:"Kyrie",fr:`Seigneur, prends pitié.
+Ô Christ, prends pitié.
+Seigneur, prends pitié.`,la:`Kyrie, eleison.
+Christe, eleison.
+Kyrie, eleison.`},
+gloriaMesse:{t:"Gloire à Dieu",fr:`Gloire à Dieu, au plus haut des cieux,
+et paix sur la terre aux hommes qu'il aime.
+Nous te louons, nous te bénissons, nous t'adorons,
+nous te glorifions, nous te rendons grâce, pour ton immense gloire,
+Seigneur Dieu, Roi du ciel, Dieu le Père tout-puissant.
+Seigneur, Fils unique, Jésus Christ,
+Seigneur Dieu, Agneau de Dieu, le Fils du Père ;
+toi qui enlèves le péché du monde, prends pitié de nous ;
+toi qui enlèves le péché du monde, reçois notre prière ;
+toi qui es assis à la droite du Père, prends pitié de nous.
+Car toi seul es saint, toi seul es Seigneur,
+toi seul es le Très-Haut : Jésus Christ, avec le Saint-Esprit,
+dans la gloire de Dieu le Père.
+Amen.`,la:`Gloria in excelsis Deo
+et in terra pax hominibus bonae voluntatis.
+Laudamus te, benedicimus te, adoramus te,
+glorificamus te, gratias agimus tibi propter magnam gloriam tuam,
+Domine Deus, Rex caelestis, Deus Pater omnipotens.
+Domine Fili unigenite, Iesu Christe,
+Domine Deus, Agnus Dei, Filius Patris,
+qui tollis peccata mundi, miserere nobis ;
+qui tollis peccata mundi, suscipe deprecationem nostram.
+Qui sedes ad dexteram Patris, miserere nobis.
+Quoniam tu solus Sanctus, tu solus Dominus,
+tu solus Altissimus, Iesu Christe, cum Sancto Spiritu :
+in gloria Dei Patris.
+Amen.`},
+nicee:{t:"Je crois en un seul Dieu (Symbole de Nicée-Constantinople)",fr:`Je crois en un seul Dieu, le Père tout-puissant,
+créateur du ciel et de la terre, de l'univers visible et invisible.
+Je crois en un seul Seigneur, Jésus Christ,
+le Fils unique de Dieu, né du Père avant tous les siècles :
+il est Dieu, né de Dieu, lumière, née de la lumière,
+vrai Dieu, né du vrai Dieu,
+engendré, non pas créé, consubstantiel au Père ;
+et par lui tout a été fait.
+Pour nous les hommes, et pour notre salut, il descendit du ciel ;
+par l'Esprit Saint, il a pris chair de la Vierge Marie, et s'est fait homme.
+Crucifié pour nous sous Ponce Pilate,
+il souffrit sa passion et fut mis au tombeau.
+Il ressuscita le troisième jour, conformément aux Écritures,
+et il monta au ciel ; il est assis à la droite du Père.
+Il reviendra dans la gloire, pour juger les vivants et les morts ;
+et son règne n'aura pas de fin.
+Je crois en l'Esprit Saint, qui est Seigneur et qui donne la vie ;
+il procède du Père et du Fils ;
+avec le Père et le Fils, il reçoit même adoration et même gloire ;
+il a parlé par les prophètes.
+Je crois en l'Église, une, sainte, catholique et apostolique.
+Je reconnais un seul baptême pour le pardon des péchés.
+J'attends la résurrection des morts, et la vie du monde à venir.
+Amen.`,la:`Credo in unum Deum, Patrem omnipotentem,
+factorem caeli et terrae, visibilium omnium et invisibilium.
+Et in unum Dominum Iesum Christum,
+Filium Dei unigenitum, et ex Patre natum ante omnia saecula.
+Deum de Deo, lumen de lumine, Deum verum de Deo vero,
+genitum, non factum, consubstantialem Patri :
+per quem omnia facta sunt.
+Qui propter nos homines et propter nostram salutem descendit de caelis.
+Et incarnatus est de Spiritu Sancto ex Maria Virgine, et homo factus est.
+Crucifixus etiam pro nobis sub Pontio Pilato ; passus et sepultus est,
+et resurrexit tertia die, secundum Scripturas,
+et ascendit in caelum, sedet ad dexteram Patris.
+Et iterum venturus est cum gloria, iudicare vivos et mortuos,
+cuius regni non erit finis.
+Et in Spiritum Sanctum, Dominum et vivificantem :
+qui ex Patre Filioque procedit.
+Qui cum Patre et Filio simul adoratur et conglorificatur :
+qui locutus est per prophetas.
+Et unam, sanctam, catholicam et apostolicam Ecclesiam.
+Confiteor unum baptisma in remissionem peccatorum.
+Et exspecto resurrectionem mortuorum, et vitam venturi saeculi.
+Amen.`},
+sanctus:{t:"Saint ! Saint ! Saint !",fr:`Saint ! Saint ! Saint, le Seigneur, Dieu de l'univers !
+Le ciel et la terre sont remplis de ta gloire.
+Hosanna au plus haut des cieux.
+Béni soit celui qui vient au nom du Seigneur.
+Hosanna au plus haut des cieux.`,la:`Sanctus, Sanctus, Sanctus Dominus Deus Sabaoth.
+Pleni sunt caeli et terra gloria tua.
+Hosanna in excelsis.
+Benedictus qui venit in nomine Domini.
+Hosanna in excelsis.`},
+agnus:{t:"Agneau de Dieu",fr:`Agneau de Dieu, qui enlèves les péchés du monde, prends pitié de nous.
+Agneau de Dieu, qui enlèves les péchés du monde, prends pitié de nous.
+Agneau de Dieu, qui enlèves les péchés du monde, donne-nous la paix.`,la:`Agnus Dei, qui tollis peccata mundi : miserere nobis.
+Agnus Dei, qui tollis peccata mundi : miserere nobis.
+Agnus Dei, qui tollis peccata mundi : dona nobis pacem.`},
+domine:{t:"Avant la communion",fr:`Seigneur, je ne suis pas digne de te recevoir ;
+mais dis seulement une parole et je serai guéri.`,la:`Domine, non sum dignus ut intres sub tectum meum :
+sed tantum dic verbo, et sanabitur anima mea.`}
+};
+const PSEC=[["Prières essentielles",["pater","ave","gloria","credo","contrition","ange"]],["Prières à la Vierge Marie",["angelus","regina","salve","memorare"]],["Pour le combat spirituel",["michel"]],["Ordinaire de la messe",["confiteor","kyrie","gloriaMesse","nicee","sanctus","agnus","domine"]]];
+let lat=store.get("lat",false);
+const fmt=s=>esc(s).replace(/(℣\.|℟\.)/g,'<span class="vr">$1</span>');
+const ptext=k=>lat&&P[k].la?P[k].la:P[k].fr;
+function renderPrieres(){
+  $("lfr").classList.toggle("on",!lat);$("lla").classList.toggle("on",lat);
+  const open=[...document.querySelectorAll("details.pr[open]")].map(x=>x.dataset.k);
+  $("plist").innerHTML=PSEC.map(([t,ks])=>`<div class="sec">${esc(t)}</div>`+ks.map(k=>`<details class="pr" data-k="${k}"${open.includes(k)?" open":""}><summary>${esc(P[k].t)}</summary><div class="ptxt">${fmt(ptext(k))}${lat&&!P[k].la?'<div class="small muted" style="margin-top:8px">Pas de version latine usuelle pour cette prière.</div>':""}</div></details>`).join("")).join("");
+}
+$("lfr").onclick=()=>{lat=false;store.set("lat",lat);renderPrieres();renderRos()};
+$("lla").onclick=()=>{lat=true;store.set("lat",lat);renderPrieres();renderRos()};
+
+/* ---------- chapelet ---------- */
+const MYS={
+joyeux:{t:"Mystères joyeux",days:"lundi et samedi",m:[["L'Annonciation","Luc 1, 26-38","L'humilité"],["La Visitation","Luc 1, 39-56","La charité envers le prochain"],["La Nativité","Luc 2, 1-20","L'esprit de pauvreté"],["La Présentation de Jésus au Temple","Luc 2, 22-38","L'obéissance"],["Le Recouvrement de Jésus au Temple","Luc 2, 41-52","La recherche de Dieu en toute chose"]]},
+lumineux:{t:"Mystères lumineux",days:"jeudi",m:[["Le Baptême de Jésus au Jourdain","Matthieu 3, 13-17","La fidélité à notre baptême"],["Les Noces de Cana","Jean 2, 1-12","La confiance en Marie"],["L'Annonce du Royaume et l'appel à la conversion","Marc 1, 14-15","La conversion du cœur"],["La Transfiguration","Luc 9, 28-36","Le désir de sainteté"],["L'Institution de l'Eucharistie","Matthieu 26, 26-29","L'amour de l'Eucharistie"]]},
+douloureux:{t:"Mystères douloureux",days:"mardi et vendredi",m:[["L'Agonie de Jésus au jardin des Oliviers","Luc 22, 39-46","La contrition de nos péchés"],["La Flagellation","Jean 19, 1","La mortification"],["Le Couronnement d'épines","Matthieu 27, 27-31","Le courage dans les humiliations"],["Le Portement de la Croix","Jean 19, 16-17","La patience dans les épreuves"],["Le Crucifiement et la mort de Jésus","Luc 23, 33-46","Le don de soi"]]},
+glorieux:{t:"Mystères glorieux",days:"mercredi et dimanche",m:[["La Résurrection","Marc 16, 1-7","La foi"],["L'Ascension","Actes 1, 6-11","L'espérance"],["La Pentecôte","Actes 2, 1-4","La docilité à l'Esprit Saint"],["L'Assomption de la Vierge Marie","Tradition de l'Église ; cf. Apocalypse 12","La grâce d'une bonne mort"],["Le Couronnement de Marie au ciel","Apocalypse 12, 1","La confiance en Marie"]]}
+};
+const DAYSET=["glorieux","joyeux","douloureux","glorieux","lumineux","douloureux","joyeux"];
+const STEPS=[{k:"credo",b:"cross",l:"Sur la croix"},{k:"pater",b:"p0",l:"Premier gros grain"},...[0,1,2].map(i=>({k:"ave",b:"s"+i,l:"Pour la "+["foi","espérance","charité"][i]+" · "+(i+1)+"/3"})),{k:"gloria",b:"s2",l:"Sur la chaîne"}];
+for(let d=0;d<5;d++){STEPS.push({k:"pater",b:d==0?"p1":"L"+d,l:ordf(d+1)+" dizaine",m:d});for(let i=0;i<10;i++)STEPS.push({k:"ave",b:"d"+d+"-"+i,l:ordf(d+1)+" dizaine · "+(i+1)+"/10",m:d});STEPS.push({k:"gloria+fatima",b:"d"+d+"-9",l:"Fin de la "+ordf(d+1)+" dizaine",m:d})}
+STEPS.push({k:"salve",b:"medal",l:"Pour conclure"});
+let ros=store.get("ros",null)||{set:DAYSET[new Date().getDay()],i:0};
+// positions des grains
+const POS={};
+{const loop=[];for(let d=0;d<5;d++){for(let i=0;i<10;i++)loop.push("d"+d+"-"+i);if(d<4)loop.push("L"+(d+1))}
+ const n=loop.length+1;loop.forEach((id,j)=>{const a=Math.PI/2+(j+1)/n*2*Math.PI;POS[id]=[150+125*Math.cos(a),150+128*Math.sin(a)]});
+ POS.medal=[150,278];POS.p1=[150,304];POS.s2=[150,326];POS.s1=[150,344];POS.s0=[150,362];POS.p0=[150,386];POS.cross=[150,412]}
+function renderRos(){
+  const set=MYS[ros.set],st=STEPS[ros.i];
+  $("rset").innerHTML=Object.keys(MYS).map(k=>`<button data-k="${k}" class="${k==ros.set?"on":""}">${esc(cap(MYS[k].t.replace("Mystères ","")))}${k==DAYSET[new Date().getDay()]?" · aujourd'hui":""}</button>`).join("");
+  const doneIdx=new Set(STEPS.slice(0,ros.i).map(s=>s.b));
+  const big=id=>/^(p|L|medal)/.test(id);
+  const ids=Object.keys(POS);
+  let svg=`<path d="M${POS.medal[0]} ${POS.medal[1]}L150 412" stroke="var(--mute)" stroke-width="1.2"/><ellipse cx="150" cy="150" rx="125" ry="128" fill="none" stroke="var(--mute)" stroke-width="1.2"/>`;
+  svg+=ids.filter(id=>id!="cross"&&id!="medal").map(id=>{const[x,y]=POS[id],cur=id==st.b,dn=doneIdx.has(id)&&!cur;
+    return `${cur?`<circle cx="${x}" cy="${y}" r="${big(id)?15:12}" fill="var(--gold)" opacity=".3"/>`:""}<circle cx="${x}" cy="${y}" r="${big(id)?8.5:6}" fill="${cur?"var(--gold)":dn?"var(--ink)":"var(--bg)"}" stroke="var(--ink)" stroke-width="1.3"/>`}).join("");
+  const mc=st.b=="medal";
+  svg+=`<path d="M150 266l10 12-10 14-10-14z" fill="${mc?"var(--gold)":"var(--bg)"}" stroke="var(--ink)" stroke-width="1.3"/>`;
+  const cc=st.b=="cross";
+  svg+=`<path d="M146 398h8v8h8v6h-8v16h-8v-16h-8v-6h8z" fill="${cc?"var(--gold)":"var(--ink)"}"/>`;
+  $("rsvg").innerHTML=svg;
+  $("rstep").textContent=st.l+" · "+set.t;
+  if(st.m!=null){const m=set.m[st.m];$("rmys").textContent=ord(st.m+1)+" mystère : "+m[0];$("rref").textContent=m[1]+" · Fruit du mystère : "+m[2]}
+  else{$("rmys").textContent=st.k=="salve"?"Salve Regina":"Introduction";$("rref").textContent=set.t+" — traditionnellement le "+set.days}
+  $("rtxt").innerHTML=st.k.split("+").map(k=>`<b>${esc(P[k].t)}</b>\n${fmt(ptext(k))}`).join("\n\n");
+  $("rprog").style.width=(ros.i/(STEPS.length-1)*100)+"%";
+  $("rback").disabled=ros.i==0;
+  $("rnext").textContent=ros.i==STEPS.length-1?"Terminé ✓":"Suivant";
+  store.set("ros",ros);
+}
+const rgo=n=>{ros.i=Math.max(0,Math.min(STEPS.length-1,ros.i+n));renderRos();snap()};
+$("rnext").onclick=()=>{if(ros.i==STEPS.length-1){ros.i=0;renderRos();snap()}else rgo(1)};
+$("rback").onclick=()=>rgo(-1);
+$("rsvg").onclick=()=>{if(ros.i<STEPS.length-1)rgo(1)};
+$("rreset").onclick=()=>{ros.i=0;renderRos();snap()};
+$("rset").onclick=e=>{const b=e.target.closest("button");if(!b)return;ros.set=b.dataset.k;renderRos();snap()};
+
+/* ---------- Bible ---------- */
+const BOOKS=`Gn|Genèse|50|Pentateuque||La Création, la chute, le déluge, puis les patriarches Abraham, Isaac, Jacob et Joseph.
+Ex|Exode|40|Pentateuque||Libération d'Égypte sous Moïse, la Pâque, l'Alliance et les dix commandements au Sinaï.
+Lv|Lévitique|27|Pentateuque||Lois du culte et de la sainteté : « Soyez saints, car je suis saint. »
+Nb|Nombres|36|Pentateuque||Les quarante années au désert, du Sinaï aux portes de la Terre promise.
+Dt|Deutéronome|34|Pentateuque||Les grands discours de Moïse avant sa mort ; le « Écoute, Israël ».
+Jos|Josué|24|Livres historiques||L'entrée en Canaan et le partage de la terre entre les tribus.
+Jg|Juges|21|Livres historiques||Infidélités et délivrances : Débora, Gédéon, Samson.
+Rt|Ruth|4|Livres historiques||Une Moabite fidèle devient l'aïeule du roi David.
+1S|1 Samuel|31|Livres historiques||Samuel, le roi Saül et l'onction du jeune David.
+2S|2 Samuel|24|Livres historiques||Le règne de David, son péché, et la promesse d'une dynastie éternelle.
+1R|1 Rois|22|Livres historiques||Salomon et le Temple, le schisme du royaume, le prophète Élie.
+2R|2 Rois|25|Livres historiques||Élisée, la chute de Samarie puis celle de Jérusalem.
+1Ch|1 Chroniques|29|Livres historiques||L'histoire relue autour de David et du culte.
+2Ch|2 Chroniques|36|Livres historiques||De Salomon à l'exil, jusqu'à l'édit de Cyrus.
+Esd|Esdras|10|Livres historiques||Le retour d'exil et la reconstruction du Temple.
+Ne|Néhémie|13|Livres historiques||Les murailles de Jérusalem relevées et l'Alliance renouvelée.
+Tb|Tobie|14|Livres historiques|1|Tobit l'aveugle, son fils Tobie et l'ange Raphaël.
+Jdt|Judith|16|Livres historiques|1|Une veuve courageuse sauve son peuple d'Holopherne.
+Est|Esther|16|Livres historiques|p|Une reine juive intercède pour son peuple menacé.
+1M|1 Maccabées|16|Livres historiques|1|La résistance des Maccabées face à la persécution d'Antiochos IV.
+2M|2 Maccabées|15|Livres historiques|1|Martyrs, foi en la résurrection et prière pour les défunts (2 M 12).
+Jb|Job|42|Livres sapientiaux||Le juste éprouvé interroge Dieu sur la souffrance.
+Ps|Psaumes|150|Livres sapientiaux||150 prières chantées, cœur de la Liturgie des heures.
+Pr|Proverbes|31|Livres sapientiaux||Maximes de sagesse pour la vie de chaque jour.
+Qo|Qohèleth (Ecclésiaste)|12|Livres sapientiaux||« Vanité des vanités » : méditation sur le sens de la vie.
+Ct|Cantique des cantiques|8|Livres sapientiaux||Poème de l'amour, lu comme l'union de Dieu et de son peuple.
+Sg|Sagesse|19|Livres sapientiaux|1|La sagesse divine et l'espérance de l'immortalité.
+Si|Siracide (Ecclésiastique)|51|Livres sapientiaux|1|Enseignements d'un sage de Jérusalem, vers 180 av. J.-C.
+Is|Isaïe|66|Prophètes||L'Emmanuel, le Serviteur souffrant, la consolation d'Israël.
+Jr|Jérémie|52|Prophètes||Le prophète de la chute de Jérusalem et de l'Alliance nouvelle.
+Lm|Lamentations|5|Prophètes||Complaintes sur Jérusalem détruite, chantées pendant la Semaine sainte.
+Ba|Baruch|6|Prophètes|1|Confession et espérance des exilés ; lettre de Jérémie.
+Ez|Ézékiel|48|Prophètes||La gloire de Dieu, les ossements desséchés, le Temple nouveau.
+Dn|Daniel|14|Prophètes|p|La fosse aux lions et le Fils d'homme venant sur les nuées.
+Os|Osée|14|Prophètes||L'amour fidèle de Dieu pour une épouse infidèle.
+Jl|Joël|4|Prophètes||Appel à la pénitence et promesse de l'effusion de l'Esprit.
+Am|Amos|9|Prophètes||Le prophète de la justice et de la défense des pauvres.
+Ab|Abdias|1|Prophètes||Le plus court livre de l'Ancien Testament : un oracle contre Édom.
+Jon|Jonas|4|Prophètes||Le prophète récalcitrant et la miséricorde envers Ninive.
+Mi|Michée|7|Prophètes||Le Messie naîtra à Bethléem (Mi 5, 1).
+Na|Nahoum|3|Prophètes||La chute de Ninive, capitale assyrienne.
+Ha|Habacuc|3|Prophètes||« Le juste vivra par sa fidélité. »
+So|Sophonie|3|Prophètes||Le Jour du Seigneur et le petit reste des humbles.
+Ag|Aggée|2|Prophètes||Exhortation à rebâtir le Temple après l'exil.
+Za|Zacharie|14|Prophètes||Le roi humble monté sur un âne, le transpercé.
+Ml|Malachie|3|Prophètes||L'offrande pure et le messager qui prépare la venue du Seigneur.
+Mt|Matthieu|28|Évangiles et Actes||Jésus, Messie annoncé par les prophètes ; le Sermon sur la montagne.
+Mc|Marc|16|Évangiles et Actes||L'Évangile le plus bref, tendu vers la croix.
+Lc|Luc|24|Évangiles et Actes||L'Évangile de la miséricorde et de l'enfance de Jésus.
+Jn|Jean|21|Évangiles et Actes||Le Verbe fait chair ; les signes et les grands discours.
+Ac|Actes des Apôtres|28|Évangiles et Actes||La Pentecôte et l'Évangile porté jusqu'à Rome.
+Rm|Romains|16|Lettres de saint Paul||La justification par la foi et la grâce.
+1Co|1 Corinthiens|16|Lettres de saint Paul||Eucharistie, charismes, résurrection et hymne à la charité.
+2Co|2 Corinthiens|13|Lettres de saint Paul||« Ma grâce te suffit » : la force dans la faiblesse.
+Ga|Galates|6|Lettres de saint Paul||La liberté des enfants de Dieu dans le Christ.
+Ep|Éphésiens|6|Lettres de saint Paul||Le mystère du Christ et de l'Église.
+Ph|Philippiens|4|Lettres de saint Paul||La joie, et l'hymne du Christ qui s'abaisse.
+Col|Colossiens|4|Lettres de saint Paul||Le Christ, image du Dieu invisible.
+1Th|1 Thessaloniciens|5|Lettres de saint Paul||Le plus ancien écrit du Nouveau Testament.
+2Th|2 Thessaloniciens|3|Lettres de saint Paul||Patience dans l'attente du Jour du Seigneur.
+1Tm|1 Timothée|6|Lettres de saint Paul||Conseils pastoraux à Timothée.
+2Tm|2 Timothée|4|Lettres de saint Paul||Le testament spirituel de Paul.
+Tt|Tite|3|Lettres de saint Paul||L'organisation des communautés de Crète.
+Phm|Philémon|1|Lettres de saint Paul||Un esclave devenu frère dans le Christ.
+He|Hébreux|13|Lettres de saint Paul||Le Christ, grand prêtre de l'Alliance nouvelle.
+Jc|Jacques|5|Lettres catholiques et Apocalypse||La foi sans les œuvres est morte.
+1P|1 Pierre|5|Lettres catholiques et Apocalypse||L'espérance dans l'épreuve ; un sacerdoce royal.
+2P|2 Pierre|3|Lettres catholiques et Apocalypse||Fidélité à l'enseignement des apôtres.
+1Jn|1 Jean|5|Lettres catholiques et Apocalypse||« Dieu est amour. »
+2Jn|2 Jean|1|Lettres catholiques et Apocalypse||Courte lettre sur l'amour et la vérité.
+3Jn|3 Jean|1|Lettres catholiques et Apocalypse||Billet à Gaïus sur l'hospitalité.
+Jude|Jude|1|Lettres catholiques et Apocalypse||Mise en garde contre les faux docteurs.
+Ap|Apocalypse|22|Lettres catholiques et Apocalypse||La victoire de l'Agneau et la Jérusalem céleste.`.split("\n").map((l,i)=>{const[a,n,c,g,dc,s]=l.split("|");return{a,n,c:+c,g,dc,s,nt:i>=46}});
+const TOTCH=BOOKS.reduce((t,b)=>t+b.c,0);
+let read=store.get("read",{}),bfil="tout",bq="";
+const norm=s=>s.normalize("NFD").replace(/[\u0300-\u036f]/g,"").toLowerCase();
+function renderBible(){
+  const n=Object.values(read).reduce((t,a)=>t+a.length,0);
+  $("bstat").textContent=`73 livres : 46 dans l'Ancien Testament, 27 dans le Nouveau. Vous avez lu ${n} chapitre${n>1?"s":""} sur ${TOTCH.toLocaleString("fr-FR")}.`;
+  $("bprog").style.width=(n/TOTCH*100)+"%";
+  $("bf").innerHTML=[["tout","Tout"],["at","Ancien Testament"],["nt","Nouveau Testament"],["dc","Deutérocanoniques"]].map(([k,t])=>`<button data-k="${k}" class="${k==bfil?"on":""}">${t}</button>`).join("");
+  const q=norm(bq.trim());
+  const list=BOOKS.filter(b=>(bfil=="tout"||bfil=="at"&&!b.nt||bfil=="nt"&&b.nt||bfil=="dc"&&b.dc)&&(!q||norm(b.n+" "+b.a+" "+b.s).includes(q)));
+  let g="",h="";
+  for(const b of list){
+    if(b.g!=g){g=b.g;h+=`<div class="sec">${esc(g)}</div>`}
+    const r=(read[b.a]||[]).length;
+    h+=`<button class="bk" data-a="${b.a}"><span class="ab">${b.a}</span><span><span class="nm">${esc(b.n)}</span>${b.dc?`<span class="dc">${b.dc=="p"?"parties deutéro.":"deutérocanonique"}</span>`:""}<span class="sm">${esc(b.s)}</span></span><span class="ch">${b.c} ch.<div class="mini"><div style="width:${r/b.c*100}%"></div></div></span></button>`;
+  }
+  $("blist").innerHTML=h||`<p class="muted">Aucun livre ne correspond.</p>`;
+}
+function openBook(a){
+  const b=BOOKS.find(x=>x.a==a),r=new Set(read[a]||[]);
+  const first=[...Array(b.c)].map((_,i)=>i+1).find(i=>!r.has(i))||1;
+  $("dlgc").innerHTML=`<button class="x" id="dx" aria-label="Fermer">×</button><div class="small muted">${esc(b.g)} · ${b.nt?"Nouveau":"Ancien"} Testament</div><h2 style="margin-top:6px">${esc(b.n)}</h2><p>${esc(b.s)}</p>${b.dc?`<p class="small muted">${b.dc=="p"?"Certaines parties de ce livre, transmises en grec, sont deutérocanoniques.":"Livre deutérocanonique : reçu dans la Bible grecque (la Septante), il fait partie du canon catholique défini au concile de Trente."}</p>`:""}<div class="small muted">Touchez un chapitre pour le lire. Les chapitres dorés sont déjà lus.</div><div class="chg">${[...Array(b.c)].map((_,i)=>`<button data-c="${i+1}" class="${r.has(i+1)?"rd":""}" aria-pressed="${r.has(i+1)}">${i+1}</button>`).join("")}</div><div class="acts"><button class="btn" id="dgo" style="background:var(--ink);color:var(--bg)">${r.size?"Reprendre au chapitre "+first:"Commencer la lecture"}</button></div>`;
+  openDlg();
+  $("dx").onclick=closeDlg;
+  $("dgo").onclick=()=>{dlgToReader();openReader(a,first)};
+  $("dlgc").querySelector(".chg").onclick=e=>{const c=e.target.closest("button");if(!c)return;dlgToReader();openReader(a,+c.dataset.c)};
+}
+$("dlg").addEventListener("click",e=>{if(e.target.id=="dlg")closeDlg()});
+$("dlg").addEventListener("cancel",e=>{e.preventDefault();closeDlg()});
+$("blist").onclick=e=>{const b=e.target.closest(".bk");if(b)openBook(b.dataset.a)};
+$("bf").onclick=e=>{const b=e.target.closest("button");if(!b)return;bfil=b.dataset.k;renderBible();snap()};
+$("bq").oninput=e=>{bq=e.target.value;renderBible()};
+$("bfull").onclick=()=>fullSearch(bq);
+$("bq").onkeydown=e=>{if(e.key=="Enter"){e.preventDefault();fullSearch(bq)}};
+
+/* ---------- histoire ---------- */
+const TL=[
+["Les patriarches","#9a7420",[["vers 1850 av. J.-C.","s","Appel d'Abraham","Dieu appelle Abraham à quitter son pays et lui promet une descendance et une terre.","Genèse 12"],["vers 1700 av. J.-C.","s","Joseph en Égypte","Vendu par ses frères, Joseph devient intendant de Pharaon ; Jacob et ses fils s'installent en Égypte.","Genèse 37-50"]]],
+["Exode et royaume","#2f6b3a",[["vers 1250 av. J.-C.","s","Exode et Alliance du Sinaï","Moïse fait sortir le peuple d'Égypte ; Dieu donne la Loi et scelle l'Alliance.","Exode 12-24"],["vers 1200 av. J.-C.","s","Entrée en Canaan","Josué conduit les tribus dans la Terre promise ; vient ensuite le temps des Juges.","Josué 1-4"],["vers 1000 av. J.-C.","s","David, roi à Jérusalem","Après Saül, David fait de Jérusalem sa capitale et y monte l'Arche d'Alliance.","2 Samuel 5-7"],["vers 960 av. J.-C.","s","Salomon bâtit le Temple","Le premier Temple de Jérusalem est consacré.","1 Rois 6-8"],["931 av. J.-C.","s","Le royaume se divise","Israël au nord, Juda au sud.","1 Rois 12"],["VIIIe s. av. J.-C.","t","Les grands prophètes écrivains","Amos, Osée, Isaïe et Michée prêchent ; leurs oracles sont mis par écrit.",""],["722 av. J.-C.","s","Chute de Samarie","Le royaume du Nord est détruit par l'Assyrie.","2 Rois 17"],["622 av. J.-C.","t","Le livre de la Loi retrouvé","Sous le roi Josias, on découvre au Temple un livre de la Loi, base d'une grande réforme.","2 Rois 22-23"]]],
+["Exil et retour","#5b2a86",[["587 av. J.-C.","s","Destruction de Jérusalem et exil","Nabuchodonosor détruit le Temple ; le peuple est déporté à Babylone.","2 Rois 25"],["538 av. J.-C.","s","Édit de Cyrus","Les exilés peuvent rentrer ; le second Temple est achevé vers 515.","Esdras 1"],["IIIe s. av. J.-C.","t","La Septante","À Alexandrie, les Écritures sont traduites en grec : c'est la Bible des premiers chrétiens.",""],["167-164 av. J.-C.","s","Révolte des Maccabées","Contre Antiochos IV, les Maccabées défendent la foi ; le Temple est purifié.","1 Maccabées 1-4"]]],
+["Le Christ","#a3172a",[["vers 6-4 av. J.-C.","s","Naissance de Jésus","Jésus naît à Bethléem, sous le règne d'Hérode le Grand.","Luc 2, 1-20"],["vers 28","s","Baptême et ministère public","Baptisé par Jean, Jésus annonce le Royaume en Galilée.","Marc 1, 9-15"],["vers 30","s","Passion, mort et résurrection","Sous Ponce Pilate, Jésus est crucifié ; le troisième jour, il ressuscite.","Jean 18-20"],["vers 30","s","Pentecôte","L'Esprit Saint descend sur les apôtres ; l'Église naît et annonce l'Évangile.","Actes 2"]]],
+["L'Église des apôtres","#c9a227",[["vers 34-36","s","Conversion de saint Paul","Sur le chemin de Damas, Saul devient l'Apôtre des nations.","Actes 9"],["vers 50","t","Première lettre aux Thessaloniciens","Le plus ancien écrit du Nouveau Testament.",""],["64-67","s","Martyre de Pierre et de Paul","Sous Néron, les deux apôtres sont mis à mort à Rome.",""],["vers 65-100","t","Rédaction des Évangiles","Marc, puis Matthieu et Luc, enfin Jean, mettent par écrit l'Évangile reçu des apôtres.",""],["70","s","Destruction du Temple","Les Romains de Titus détruisent Jérusalem et son Temple.",""],["vers 95","t","L'Apocalypse","Dernier livre de la Bible, écrit dans un temps de persécution.",""]]],
+["Transmission du texte","#4a6b8a",[["vers 180","t","Saint Irénée et les quatre Évangiles","L'évêque de Lyon défend l'Évangile « quadriforme » contre les hérésies.",""],["367","t","Liste d'Athanase","Saint Athanase énumère les 27 livres du Nouveau Testament.",""],["382-405","t","La Vulgate de saint Jérôme","Jérôme traduit la Bible en latin à partir de l'hébreu et du grec.",""],["393-397","t","Conciles d'Hippone et de Carthage","Ils reconnaissent la liste des livres que l'Église lit comme Écriture.",""],["vers 1455","t","La Bible de Gutenberg","Premier grand livre imprimé en Europe.",""],["1546","t","Concile de Trente","Il définit solennellement le canon des 73 livres.",""],["1947","t","Manuscrits de la mer Morte","À Qumrân, on découvre des manuscrits bibliques vieux de plus de 2 000 ans.",""],["1965","t","Constitution Dei Verbum","Le concile Vatican II enseigne sur la Révélation et invite chaque fidèle à lire l'Écriture.",""],["2013","t","Traduction liturgique officielle","La Bible de la liturgie en français est publiée par l'AELF.",""]]]
+];
+let hfil="tout";
+function renderHist(){
+  $("hf").innerHTML=[["tout","Tout"],["s","Histoire du salut"],["t","Histoire du texte"]].map(([k,t])=>`<button data-k="${k}" class="${k==hfil?"on":""}">${t}</button>`).join("");
+  $("tl").innerHTML=TL.map(([era,c,items])=>{const it=items.filter(x=>hfil=="tout"||x[1]==hfil);if(!it.length)return"";
+    return `<li class="era" style="display:block">${esc(era)}</li>`+it.map(x=>`<li style="--c:${c}"><span class="yr">${esc(x[0])}</span><span><b>${esc(x[2])}</b><p>${esc(x[3])}</p>${x[4]?`<span class="rf">${esc(x[4])}</span>`:""}</span></li>`).join("")}).join("");
+}
+$("hf").onclick=e=>{const b=e.target.closest("button");if(!b)return;hfil=b.dataset.k;renderHist();snap()};
+
+/* ---------- quiz ---------- */
+const QZ=[["Combien de livres compte la Bible catholique ?",["66","72","73","80"],2,"46 livres dans l'Ancien Testament et 27 dans le Nouveau."],["Quel est le plus ancien écrit du Nouveau Testament ?",["L'Évangile selon saint Marc","La première lettre aux Thessaloniciens","L'Apocalypse","La lettre aux Romains"],1,"Saint Paul l'écrit vers l'an 50."],["Qui a traduit la Bible en latin, la Vulgate ?",["Saint Augustin","Saint Jérôme","Saint Ambroise","Saint Grégoire le Grand"],1,"Au tournant des IVe et Ve siècles, à Bethléem."],["Combien le livre des Psaumes compte-t-il de psaumes ?",["100","120","150","176"],2,"150 psaumes, prière quotidienne de l'Église."],["Où Jésus accomplit-il son premier signe ?",["À Capharnaüm","À Nazareth","À Cana","À Béthanie"],2,"L'eau changée en vin aux noces de Cana (Jean 2)."],["Quel prophète passa trois jours dans le ventre d'un grand poisson ?",["Élie","Jonas","Jérémie","Daniel"],1,"Jésus y voit le signe de sa résurrection (Matthieu 12, 40)."],["Qui fut le premier roi d'Israël ?",["David","Salomon","Saül","Samuel"],2,"Saül reçut l'onction de Samuel (1 Samuel 10)."],["Qui a remplacé Judas parmi les Douze ?",["Barnabé","Matthias","Étienne","Silas"],1,"Il fut tiré au sort (Actes 1, 26)."],["Qui a écrit les Actes des Apôtres selon la tradition ?",["Saint Pierre","Saint Jean","Saint Luc","Saint Paul"],2,"C'est la suite de l'Évangile selon saint Luc."],["Quel concile a défini solennellement le canon des Écritures ?",["Nicée","Trente","Vatican I","Éphèse"],1,"En 1546, à la suite des conciles d'Hippone et de Carthage."],["Qui prononce le Magnificat ?",["Élisabeth","Anne","La Vierge Marie","Zacharie"],2,"Lors de la Visitation (Luc 1, 46-55)."],["Où ont été découverts les manuscrits de la mer Morte ?",["À Qumrân","À Jéricho","À Massada","À Hébron"],0,"À partir de 1947, dans des grottes près de la mer Morte."],["Dans quelle langue a été écrite la plus grande partie de l'Ancien Testament ?",["Grec","Araméen","Hébreu","Latin"],2,"Quelques passages sont en araméen, et certains livres en grec."],["Combien de jours Moïse resta-t-il sur la montagne du Sinaï ?",["7","12","40","50"],2,"Quarante jours et quarante nuits (Exode 24, 18)."],["Quel livre contient la prière pour les défunts, fondement de la prière pour les âmes du purgatoire ?",["Sagesse","2 Maccabées","Tobie","Job"],1,"Judas Maccabée fait offrir un sacrifice pour les morts (2 M 12, 43-46)."]];
+let qz={order:[],i:0,score:0,ans:null};
+function newQuiz(){const o=[...QZ.keys()];for(let i=o.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[o[i],o[j]]=[o[j],o[i]]}qz={order:o.slice(0,8),i:0,score:0,ans:null}}
+function renderQuiz(){
+  const el=$("quiz");
+  if(qz.i>=qz.order.length){el.innerHTML=`<div class="q">Score : ${qz.score} / ${qz.order.length}</div><p class="muted">${qz.score>=7?"Bravo, belle culture biblique !":qz.score>=4?"Bien ! Encore un peu de lecture et ce sera parfait.":"C'est l'occasion de découvrir la Bible pas à pas."}</p><button class="btn" style="background:var(--ink);color:var(--bg)" id="qr">Rejouer</button>`;$("qr").onclick=()=>{newQuiz();renderQuiz();snap()};return}
+  const[q,opts,ok,ex]=QZ[qz.order[qz.i]];
+  el.innerHTML=`<div class="small muted">Question ${qz.i+1} / ${qz.order.length} · score ${qz.score}</div><div class="q">${esc(q)}</div><div class="opts">${opts.map((o,i)=>`<button data-i="${i}" class="${qz.ans==null?"":i==ok?"ok":i==qz.ans?"ko":""}" ${qz.ans!=null?"disabled":""}>${esc(o)}</button>`).join("")}</div>${qz.ans!=null?`<p class="expl">${qz.ans==ok?"Exact. ":"Pas tout à fait. "}${esc(ex)}</p><button class="btn" style="background:var(--ink);color:var(--bg)" id="qn">Question suivante</button>`:""}`;
+  el.querySelector(".opts").onclick=e=>{const b=e.target.closest("button");if(!b||qz.ans!=null)return;qz.ans=+b.dataset.i;if(qz.ans==ok)qz.score++;renderQuiz();snap()};
+  if($("qn"))$("qn").onclick=()=>{qz.i++;qz.ans=null;renderQuiz();snap()};
+}
+
+/* ---------- couches (retour Android) ---------- */
+const layers=[];
+let reuse=false;
+function pushLayer(close){layers.push(close);if(reuse)reuse=false;else history.pushState({layer:layers.length},"")}
+addEventListener("popstate",()=>{const c=layers.pop();if(c)c()});
+const backOrClose=()=>{if(layers.length)history.back()};
+function openDlg(){const dl=$("dlg");if(!dl.open){dl.showModal();pushLayer(()=>dl.close())}}
+function closeDlg(){if($("dlg").open)backOrClose()}
+// ferme la fiche du livre en gardant son entrée d'historique pour la liseuse
+function dlgToReader(){if($("dlg").open){$("dlg").close();layers.pop();reuse=true}}
+
+/* ---------- Bible Crampon ---------- */
+const bcache={};
+function getBook(a){return bcache[a]||(bcache[a]=fetch("bible/"+a+".json").then(r=>{if(!r.ok)throw 0;return r.json()}).catch(e=>{delete bcache[a];throw e}))}
+let fs=store.get("fs",18),cur=null;
+document.documentElement.style.setProperty("--fs",fs+"px");
+function setFs(n){fs=Math.max(14,Math.min(28,n));store.set("fs",fs);document.documentElement.style.setProperty("--fs",fs+"px")}
+$("rdm").onclick=()=>setFs(fs-2);$("rdp").onclick=()=>setFs(fs+2);
+function showReader(title,sub,html,foot){
+  $("rdt").textContent=title;$("rds").textContent=sub||"";$("rdc").innerHTML=html;$("rdf").innerHTML=foot||"";
+  const R=$("reader");if(R.hidden){R.hidden=false;document.body.style.overflow="hidden";pushLayer(()=>{R.hidden=true;document.body.style.overflow="";cur=null})}
+  R.querySelector(".rbody").scrollTop=0;
+}
+$("rdx").onclick=backOrClose;
+async function openReader(a,c,hl){
+  const b=BOOKS.find(x=>x.a==a);cur={a,c};
+  showReader(b.n+" "+c,"Bible Crampon","<p class='muted'>Chargement…</p>");
+  let ch;try{ch=(await getBook(a))[c-1]}catch(e){$("rdc").innerHTML=`<div class="offline">Ce livre n'est pas encore disponible hors connexion. Reconnectez-vous une fois pour le télécharger.</div>`;return}
+  if(!cur||cur.a!=a||cur.c!=c)return;
+  const isRead=(read[a]||[]).includes(c);
+  $("rdc").innerHTML=`<h2>${esc(b.n)} ${c}</h2>`+ch.map(([n,t])=>`<span id="v${n}"${n==hl?' class="hl"':""}><sup>${n}</sup>${n==hl?"<mark>"+esc(t)+"</mark>":esc(t)} </span>`).join("");
+  $("rdf").innerHTML=`<button id="rpv" ${c==1?"disabled":""}>‹ Chapitre ${c-1||""}</button>`+(c<b.c?`<button id="rnx" class="go">${isRead?"Chapitre suivant ›":"Lu ✓ · chapitre suivant ›"}</button>`:`<button id="rnx" class="go">${isRead?"Fin du livre":"Marquer comme lu ✓"}</button>`);
+  $("rpv").onclick=()=>openReader(a,c-1);
+  $("rnx").onclick=()=>{const s=new Set(read[a]||[]);s.add(c);read[a]=[...s];store.set("read",read);renderBible();if(c<b.c)openReader(a,c+1);else backOrClose()};
+  if(hl){const el=$("v"+hl);if(el)el.scrollIntoView({block:"center"})}
+}
+async function fullSearch(q){
+  q=(q||"").trim();if(q.length<3){$("bq").focus();$("bq").placeholder="Tapez au moins 3 lettres, puis touchez Rechercher";return}
+  const box=$("bres");box.hidden=false;$("bresh").textContent="Recherche…";$("bresl").innerHTML="";
+  const nq=norm(q),hits=[];let done=0,miss=0;
+  await Promise.all(BOOKS.map(async b=>{try{const chs=await getBook(b.a);chs.forEach((ch,i)=>ch.forEach(([n,t])=>{if(norm(t).includes(nq))hits.push([BOOKS.indexOf(b),i+1,n,t])}))}catch(e){miss++}done++;$("bresh").textContent=`Recherche… ${done}/73 livres`}));
+  hits.sort((x,y)=>x[0]-y[0]||x[1]-y[1]||x[2]-y[2]);
+  $("bresh").textContent=`« ${q} » : ${hits.length} verset${hits.length>1?"s":""}`+(hits.length>200?" (200 premiers)":"");
+  const mk=t=>{const n=norm(t),i=n.indexOf(nq);return i<0?esc(t):esc(t.slice(0,i))+"<mark>"+esc(t.slice(i,i+q.length))+"</mark>"+esc(t.slice(i+q.length))};
+  $("bresl").innerHTML=(miss?`<div class="offline">${miss} livre(s) indisponible(s) hors connexion.</div>`:"")+hits.slice(0,200).map(h=>`<button class="hit rd" data-h="${BOOKS[h[0]].a}|${h[1]}|${h[2]}"><b>${esc(BOOKS[h[0]].n)} ${h[1]}, ${h[2]}</b>${mk(h[3])}</button>`).join("");
+  box.scrollIntoView({behavior:"smooth"});
+}
+$("bresl").onclick=e=>{const h=e.target.closest(".hit");if(!h)return;const[a,c,v]=h.dataset.h.split("|");openReader(a,+c,+v)};
+
+/* ---------- textes liturgiques AELF ---------- */
+const API="https://api.aelf.org/v1/";
+function clean(html){
+  const doc=new DOMParser().parseFromString("<div>"+(html||"")+"</div>","text/html");
+  const ok={P:"p",BR:"br",EM:"em",I:"em",STRONG:"strong",B:"strong",SUP:"sup",SMALL:"small",U:"span"};
+  const walk=n=>[...n.childNodes].map(c=>{if(c.nodeType==3)return esc(c.textContent);if(c.nodeType!=1)return"";
+    if(c.tagName=="SPAN"&&/verse_number/.test(c.className))return`<span class="vn">${esc(c.textContent)}</span>`;
+    const t=ok[c.tagName];if(t=="br")return"<br>";const inner=walk(c);return t?`<${t}>${inner}</${t}>`:inner}).join("");
+  return walk(doc.body.firstChild).replace(/\b([VR])\/\s?/g,'<span class="rf">$1/</span> ');
+}
+async function aelf(path){
+  const r=await fetch(API+path,{cache:"no-cache"});if(!r.ok)throw new Error(r.status);return r.json();
+}
+const LT={lecture_1:"Première lecture",lecture_2:"Deuxième lecture",lecture_3:"Troisième lecture",lecture_4:"Quatrième lecture",lecture_5:"Cinquième lecture",lecture_6:"Sixième lecture",lecture_7:"Septième lecture",psaume:"Psaume",cantique:"Cantique",epitre:"Épître",evangile:"Évangile",sequence:"Séquence"};
+let rd={date:null,data:null,m:0,l:0};
+async function loadReadings(d){
+  const k=iso(d);if(rd.date==k&&rd.data){drawReadings();return}
+  rd={date:k,data:null,m:0,l:0};$("ltext").innerHTML='<p class="muted">Chargement des lectures…</p>';$("lmass").innerHTML=$("ltabs").innerHTML="";
+  try{const j=await aelf("messes/"+k+"/france");if(rd.date!=k)return;rd.data=j.messes||[];
+    const dj=rd.data.findIndex(m=>/du jour/i.test(m.nom||""));if(dj>0)rd.m=dj;drawReadings()}
+  catch(e){if(rd.date!=k)return;$("ltext").innerHTML=`<div class="offline">Les lectures de ce jour ne sont pas encore enregistrées sur le téléphone. Elles se chargeront dès que vous aurez du réseau ; l'app garde ensuite en mémoire les lectures des 14 jours suivants.</div>`}
+  drawOffices();
+}
+function drawReadings(){
+  const ms=rd.data||[];if(!ms.length){$("ltext").innerHTML='<div class="offline">Pas de messe pour ce jour (Vendredi saint : célébration de la Passion).</div>';return}
+  $("lmass").innerHTML=ms.length>1?ms.map((m,i)=>`<button data-i="${i}" class="${i==rd.m?"on":""}">${esc(m.nom||"Messe")}</button>`).join(""):"";
+  const L=ms[rd.m].lectures||[];
+  $("ltabs").innerHTML=L.map((l,i)=>`<button data-i="${i}" class="${i==rd.l?"on":""}">${esc(LT[l.type]||l.type)}</button>`).join("");
+  const l=L[rd.l]||L[0];if(!l)return;
+  let h=`<h4>${esc(LT[l.type]||l.type)}</h4><div class="ref">${esc(l.ref||"")}</div>`;
+  if(l.intro_lue)h+=`<p class="tt">${esc(l.intro_lue)}</p>`;
+  if(l.titre)h+=`<p class="tt">« ${esc(l.titre.replace(/^«\s*|\s*»$/g,""))} »</p>`;
+  if(l.refrain_psalmique)h+=`<div class="rf">${clean(l.refrain_psalmique)}</div>`;
+  if(l.verset_evangile)h+=`<div><b>Acclamation.</b> ${clean(l.verset_evangile)}</div><div class="ref">${esc(l.ref_verset||"")}</div>`;
+  h+=clean(l.contenu);
+  if(l.type=="evangile")h+=`<p class="tt">— Acclamons la Parole de Dieu.</p>`;
+  $("ltext").innerHTML=h;
+}
+$("lmass").onclick=e=>{const b=e.target.closest("button");if(!b)return;rd.m=+b.dataset.i;rd.l=0;drawReadings()};
+$("ltabs").onclick=e=>{const b=e.target.closest("button");if(!b)return;rd.l=+b.dataset.i;drawReadings();$("lect").scrollIntoView({behavior:"smooth"})};
+$("golect").onclick=e=>{e.preventDefault();$("lect").scrollIntoView({behavior:"smooth"})};
+$("goheures").onclick=()=>$("offs").scrollIntoView({behavior:"smooth",block:"center"});
+const OFF=[["laudes","Laudes","Prière du matin"],["tierce","Tierce","Milieu de matinée"],["sexte","Sexte","Midi"],["none","None","Après-midi"],["vepres","Vêpres","Prière du soir"],["complies","Complies","Avant le coucher"],["lectures","Office des lectures",""]];
+const OL={introduction:"Introduction",antienne_invitatoire:"Antienne de l'invitatoire",psaume_invitatoire:"Psaume invitatoire",hymne:"Hymne",antienne_1:"Antienne",psaume_1:"Psaume",antienne_2:"Antienne",psaume_2:"Psaume",antienne_3:"Antienne",psaume_3:"Psaume",pericope:"Parole de Dieu",lecture:"Lecture",repons:"Répons",repons_lecture:"Répons",texte_patristique:"Lecture patristique",titre_patristique:"",repons_patristique:"Répons",verset_psaume:"Verset",antienne_zacharie:"Antienne",cantique_zacharie:"Cantique de Zacharie",antienne_magnificat:"Antienne",cantique_mariale:"Cantique de Marie",antienne_symeon:"Antienne",cantique_symeon:"Cantique de Syméon",intercession:"Intercession",notre_pere:"Notre Père",oraison:"Oraison",benediction:"Bénédiction",hymne_mariale:"Antienne mariale",te_deum:"Te Deum"};
+function drawOffices(){$("offs").innerHTML=OFF.map(o=>`<button class="btn ghost" data-o="${o[0]}">${esc(o[1])}</button>`).join("")}
+$("offs").onclick=e=>{const b=e.target.closest("button");if(b)openOffice(b.dataset.o)};
+async function openOffice(o){
+  const meta=OFF.find(x=>x[0]==o),k=rd.date;
+  showReader(meta[1],fdate(new Date(k+"T12:00")),"<p class='muted'>Chargement…</p>");
+  let j;try{j=await aelf(o+"/"+k+"/france")}catch(e){$("rdc").innerHTML=`<div class="offline">Cet office n'est pas enregistré sur le téléphone. Il se chargera dès que vous aurez du réseau.</div>`;return}
+  const O=j[o]||{};let h="";
+  for(const[key,val]of Object.entries(O)){
+    if(val==null||val===""||(Array.isArray(val)&&!val.length))continue;
+    if(key=="titre_patristique"){h+=`<p class="tt">${clean(val)}</p>`;continue}
+    const lab=OL[key]??key.replace(/_/g," ");
+    if(typeof val=="string"){h+=(lab?`<h4>${esc(lab)}</h4>`:"")+clean(val);continue}
+    const items=Array.isArray(val)?val:[val];
+    for(const it of items){h+=`<h4>${esc(lab)}${it.titre?" · "+esc(it.titre):""}</h4>`+(it.reference?`<div class="ref">${esc(it.reference)}</div>`:"")+clean(it.texte||"")+(it.auteur?`<div class="ref">${esc(it.auteur)}${it.editeur?" · "+esc(it.editeur):""}</div>`:"")}
+  }
+  $("rdc").innerHTML=h||'<div class="offline">Office indisponible pour ce jour.</div>';
+}
+// garder en mémoire les lectures des jours suivants
+function prefetch(){if(!navigator.onLine)return;const t=new Date();for(let i=0;i<14;i++){const k=iso(add(new Date(t.getFullYear(),t.getMonth(),t.getDate()),i));fetch(API+"messes/"+k+"/france").catch(()=>{});if(i<3)["laudes","vepres","complies"].forEach(o=>fetch(API+o+"/"+k+"/france").catch(()=>{}))}}
+
+/* ---------- navigation et état ---------- */
+const VIEWS=["jour","prieres","chapelet","bible","histoire"];
+function route(){
+  const v=VIEWS.includes(location.hash.slice(1))?location.hash.slice(1):"jour";
+  VIEWS.forEach(x=>{$("v-"+x).classList.toggle("on",x==v)});
+  document.querySelectorAll("nav.tabs a").forEach(a=>a.classList.toggle("on",a.dataset.v==v));
+  scrollTo(0,0);
+}
+addEventListener("hashchange",route);
+function snap(){window.claude?.hot?.snapshot?.(()=>({off,ros,bfil,hfil,qz}))}
+function start(s){
+  s=s||{};
+  if(typeof s.off=="number")off=s.off;
+  if(s.ros&&MYS[s.ros.set])ros=s.ros;
+  if(s.bfil)bfil=s.bfil;if(s.hfil)hfil=s.hfil;
+  if(s.qz&&Array.isArray(s.qz.order))qz=s.qz;else newQuiz();
+  renderJour();renderPrieres();renderRos();renderBible();renderHist();renderQuiz();route();snap();
+}
+addEventListener("claude:export",e=>e.detail.setRows("#blist",BOOKS.map(b=>({"Livre":b.n,"Abréviation":b.a,"Chapitres":b.c,"Groupe":b.g,"Résumé":b.s,"Chapitres lus":(read[b.a]||[]).length}))));
+window.claude?.hot?.ready?window.claude.hot.ready(start):start(window.claude?.hot?.data??{});
+if("serviceWorker" in navigator&&(location.protocol=="https:"||location.hostname=="localhost"))navigator.serviceWorker.register("sw.js").then(()=>setTimeout(prefetch,3000)).catch(()=>{});
+}
+</script>
+</body>
+</html>
