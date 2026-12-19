@@ -141,6 +141,17 @@ dialog::backdrop{background:rgb(0 0 0/.45)}
 .hit{display:block;width:100%;text-align:start;background:none;border:0;border-bottom:1px solid var(--line);padding:12px 2px;font-size:16px}
 .hit b{color:var(--gold);font-weight:600;font-size:14px;display:block}
 .offline{background:var(--card);border-radius:12px;padding:14px 16px;color:var(--mute);font-size:15.5px}
+.qband{background:var(--litsoft)}
+.ql{font-family:Cinzel,serif;font-size:15px;color:var(--gold)}
+.qt{font-size:clamp(22px,5.2vw,30px);line-height:1.35;margin:10px 0 0;max-width:30em}
+.qt cite{font-size:15.5px;line-height:1.4}
+.qt cite span{display:block;color:var(--mute);font-size:14px}
+.qa{display:flex;gap:6px;margin-top:12px;flex-wrap:wrap}
+.lk{background:none;border:1px solid var(--line);border-radius:99px;min-height:40px;padding:0 14px;font-size:15px;color:var(--ink)}
+.fact p{margin:0;font-size:17.5px}
+.fact b{color:var(--gold)}
+#toast{position:fixed;left:50%;bottom:calc(80px + env(safe-area-inset-bottom,0px));transform:translateX(-50%);background:var(--ink);color:var(--bg);padding:10px 18px;border-radius:99px;font-size:15px;z-index:30;opacity:0;transition:opacity .2s;pointer-events:none}
+#toast.on{opacity:1}
 footer{font-size:13.5px;color:var(--mute);text-align:center;padding:24px 16px 8px}
 </style>
 </head>
@@ -169,6 +180,11 @@ footer{font-size:13.5px;color:var(--mute);text-align:center;padding:24px 16px 8p
       <div id="heroart" aria-hidden="true"></div>
     </div>
   </div>
+  <div class="band qband"><div class="wrap">
+    <div class="ql">Citation du jour</div>
+    <blockquote id="quote" class="qt"></blockquote>
+    <div class="qa"><button class="lk" id="qnext">Une autre ›</button><button class="lk" id="qshare">Partager</button></div>
+  </div></div>
   <div class="band" id="lect"><div class="wrap">
     <h2>Lectures de la messe</h2>
     <div class="chips" id="lmass"></div>
@@ -189,7 +205,9 @@ footer{font-size:13.5px;color:var(--mute);text-align:center;padding:24px 16px 8p
       </div>
       <div>
         <h2>Parole du jour</h2>
-        <div class="card"><blockquote id="verse"></blockquote></div>
+        <div class="card"><blockquote id="verse"></blockquote><div class="qa"><button class="lk" id="vshare">Partager</button></div></div>
+        <h2 style="margin-top:28px">Le saviez-vous ?</h2>
+        <div class="card fact"><p id="fact"></p><div class="qa"><button class="lk" id="fnext">Une autre ›</button><button class="lk" id="fshare">Partager</button></div></div>
         
       </div>
     </div>
@@ -270,6 +288,7 @@ footer{font-size:13.5px;color:var(--mute);text-align:center;padding:24px 16px 8p
   <header class="rh"><button id="rdx" aria-label="Retour">‹</button><div><b id="rdt"></b><span id="rds" class="small muted"></span></div><button id="rdm" aria-label="Réduire le texte">A−</button><button id="rdp" aria-label="Agrandir le texte">A+</button></header>
   <div class="rbody"><article class="rd" id="rdc"></article><div class="rfoot" id="rdf"></div></div>
 </section>
+<div id="toast" role="status"></div>
 <dialog id="dlg"><div class="dlg" id="dlgc"></div></dialog>
 
 <script>
@@ -555,6 +574,104 @@ function liturgy(d){
 }
 
 /* ---------- vue Aujourd'hui ---------- */
+const QUOTES=[
+["Tu nous as faits pour toi, Seigneur, et notre cœur est sans repos tant qu'il ne repose en toi.","Saint Augustin","Confessions, I, 1"],
+["Prends et lis, prends et lis.","Voix entendue par saint Augustin","Confessions, VIII, 12 — l'origine du nom Tolle Lege"],
+["Tard je t'ai aimée, Beauté si ancienne et si nouvelle, tard je t'ai aimée !","Saint Augustin","Confessions, X, 27"],
+["Aime, et fais ce que tu veux.","Saint Augustin","Homélies sur la première lettre de saint Jean, VII, 8"],
+["Ignorer les Écritures, c'est ignorer le Christ.","Saint Jérôme","Commentaire sur Isaïe, prologue"],
+["L'Écriture grandit avec celui qui la lit.","Saint Grégoire le Grand","Homélies sur Ézéchiel, I, 7, 8"],
+["La gloire de Dieu, c'est l'homme vivant, et la vie de l'homme, c'est la vision de Dieu.","Saint Irénée de Lyon","Contre les hérésies, IV, 20, 7"],
+["Voyez comme ils s'aiment.","Ce que disaient les païens des chrétiens, rapporté par Tertullien","Apologétique, 39"],
+["Le sang des chrétiens est une semence.","Tertullien","Apologétique, 50"],
+["Sans le dimanche, nous ne pouvons pas vivre.","Les martyrs d'Abitène","Actes de leur martyre, en 304"],
+["Pour moi, la prière, c'est un élan du cœur, c'est un simple regard jeté vers le Ciel, c'est un cri de reconnaissance et d'amour au sein de l'épreuve comme au sein de la joie.","Sainte Thérèse de l'Enfant-Jésus","Manuscrit C, 25r"],
+["Ma vocation, enfin je l'ai trouvée, ma vocation, c'est l'Amour !","Sainte Thérèse de l'Enfant-Jésus","Manuscrit B, 3v"],
+["Je veux passer mon Ciel à faire du bien sur la terre.","Sainte Thérèse de l'Enfant-Jésus","Derniers entretiens, 17 juillet 1897"],
+["Au soir de cette vie, on t'examinera sur l'amour.","Saint Jean de la Croix","Paroles de lumière et d'amour, 59"],
+["Là où il n'y a pas d'amour, mets de l'amour, et tu récolteras de l'amour.","Saint Jean de la Croix","Lettre à Marie de l'Incarnation, 6 juillet 1591"],
+["Que rien ne te trouble, que rien ne t'effraie. Tout passe, Dieu ne change pas. La patience obtient tout. Qui possède Dieu ne manque de rien. Dieu seul suffit.","Sainte Thérèse d'Avila","Signet trouvé dans son bréviaire"],
+["Faites tout par amour, rien par force.","Saint François de Sales","Lettres"],
+["L'homme a une belle fonction, celle de prier et d'aimer.","Saint Jean-Marie Vianney, curé d'Ars","Catéchisme sur la prière"],
+["Je l'avise et il m'avise.","Un paysan d'Ars, priant devant le tabernacle","Réponse rapportée par saint Jean-Marie Vianney"],
+["Le sacerdoce, c'est l'amour du cœur de Jésus.","Saint Jean-Marie Vianney, curé d'Ars","Rapporté dans « Le curé d'Ars, sa pensée, son cœur »"],
+["Je ne vous promets pas de vous rendre heureuse en ce monde, mais dans l'autre.","La Vierge Marie à sainte Bernadette","Lourdes, 18 février 1858"],
+["Je suis chargée de vous le dire, pas de vous le faire croire.","Sainte Bernadette Soubirous","Réponse à ceux qui l'interrogeaient"],
+["Les hommes d'armes batailleront, et Dieu donnera la victoire.","Sainte Jeanne d'Arc","Procès de condamnation, 1431"],
+["Si vous êtes ce que vous devez être, vous mettrez le feu au monde entier.","Sainte Catherine de Sienne","Lettres"],
+["Il ne suffit pas d'aimer les jeunes : il faut qu'ils se sachent aimés.","Saint Jean Bosco","Lettre de Rome, 10 mai 1884"],
+["Transmettre aux autres ce que l'on a contemplé.","Saint Thomas d'Aquin","Somme théologique, II-II, q. 188, a. 6"],
+["Je meurs bon serviteur du roi, mais de Dieu d'abord.","Saint Thomas More","Sur l'échafaud, 6 juillet 1535"],
+["Priez, espérez, et ne vous inquiétez pas.","Saint Pio de Pietrelcina",""],
+["N'ayez pas peur ! Ouvrez, ouvrez toutes grandes les portes au Christ !","Saint Jean-Paul II","Homélie du début de son pontificat, 22 octobre 1978"],
+["Qui croit n'est jamais seul.","Benoît XVI","Homélie à Ratisbonne, 12 septembre 2006"],
+["Pour la plus grande gloire de Dieu.","Saint Ignace de Loyola","Devise de la Compagnie de Jésus : Ad maiorem Dei gloriam"],
+["Le cœur a ses raisons que la raison ne connaît point.","Blaise Pascal","Pensées"],
+["Il n'y a qu'une tristesse, c'est de n'être pas des saints.","Léon Bloy","La Femme pauvre"],
+["L'Église a toujours vénéré les divines Écritures, comme elle le fait aussi pour le Corps même du Seigneur.","Concile Vatican II","Constitution Dei Verbum, 21"],
+["Dieu ne nous demande pas de réussir, mais d'être fidèles.","Sainte Teresa de Calcutta",""]];
+const FACTS=[
+["Les chapitres de la Bible ne sont pas d'origine : ils ont été découpés vers 1220 par <b>Étienne Langton</b>, archevêque de Cantorbéry."],
+["Les versets du Nouveau Testament ont été numérotés par l'imprimeur parisien <b>Robert Estienne</b>, en 1551, pendant un voyage à cheval selon la légende."],
+["Le plus long chapitre de la Bible est le <b>Psaume 118 (119)</b> : 176 versets, tous à la gloire de la Parole de Dieu."],
+["Le plus court psaume, le <b>Psaume 116 (117)</b>, ne compte que 2 versets."],
+["Le verset le plus court des Évangiles : « <b>Jésus pleura.</b> » (Jean 11, 35), devant le tombeau de son ami Lazare."],
+["<b>Mathusalem</b> est le personnage le plus âgé de la Bible : 969 ans (Genèse 5, 27)."],
+["« <b>Alléluia</b> » est un mot hébreu qui signifie « Louez Yah », c'est-à-dire « Louez le Seigneur »."],
+["« <b>Amen</b> » vient d'une racine hébraïque qui signifie « solide, digne de foi ». C'est le dernier mot de la Bible (Apocalypse 22, 21)."],
+["Le mot « <b>Bible</b> » vient du grec <i>biblia</i>, « les livres » : c'est une bibliothèque de 73 livres plutôt qu'un seul livre."],
+["Le mot « <b>Évangile</b> » vient du grec <i>euangelion</i> : « bonne nouvelle »."],
+["Selon la Lettre d'Aristée, la traduction grecque de la Loi fut faite par <b>72 sages</b>, d'où son nom de « Septante »."],
+["Le plus ancien fragment connu du Nouveau Testament, le <b>papyrus P52</b>, contient quelques versets de Jean 18. Il date du IIe siècle et est conservé à Manchester."],
+["Le grand <b>rouleau d'Isaïe</b> trouvé à Qumrân mesure plus de 7 mètres et a été copié plus d'un siècle avant la naissance du Christ."],
+["Jésus parlait araméen. Les Évangiles ont gardé quelques-unes de ses paroles dans cette langue : « <b>Talitha koum</b> » (Marc 5, 41), « <b>Abba</b> » (Marc 14, 36)."],
+["Le texte hébreu du livre d'<b>Esther</b> ne nomme jamais Dieu. Les passages grecs, reçus dans la Bible catholique, ajoutent les prières de Mardochée et d'Esther."],
+["En nombre de mots grecs, le plus court livre de la Bible est la <b>troisième lettre de saint Jean</b>."],
+["Les Psaumes ont deux numérotations, l'hébraïque et la grecque reprise par la Vulgate : d'où les notations comme « <b>Psaume 22 (23)</b> »."],
+["Le <b>Benedictus</b> des laudes, le <b>Magnificat</b> des vêpres et le <b>Nunc dimittis</b> des complies viennent tous des deux premiers chapitres de saint Luc."],
+["La Bible de <b>Gutenberg</b> (vers 1455) a été tirée à environ 180 exemplaires ; une cinquantaine existent encore."],
+["Le poisson, signe des premiers chrétiens : en grec <i>ICHTHUS</i>, acrostiche de « <b>Jésus Christ, Fils de Dieu, Sauveur</b> »."],
+["La première partie du <b>Je vous salue Marie</b> vient mot pour mot de l'Évangile : la salutation de l'ange (Luc 1, 28) et celle d'Élisabeth (Luc 1, 42)."],
+["Les <b>mystères lumineux</b> du chapelet ont été ajoutés par saint Jean-Paul II en 2002, dans la lettre <i>Rosarium Virginis Mariae</i>."],
+["La traduction actuelle du <b>Notre Père</b> (« ne nous laisse pas entrer en tentation ») est entrée en usage en France le 1er dimanche de l'Avent 2017."],
+["Le mot « <b>messe</b> » vient de la formule latine de renvoi : <i>Ite, missa est</i>."],
+["L'<b>Angélus</b> sonne traditionnellement trois fois par jour : le matin, à midi et le soir."],
+["Le <b>cierge pascal</b> porte une croix, l'alpha et l'oméga, et le millésime de l'année en cours."],
+["Le premier <b>Credo</b> de la messe a été rédigé aux conciles de Nicée (325) et de Constantinople (381)."],
+["<b>Bethléem</b> signifie en hébreu « maison du pain » : le lieu de naissance de celui qui est le Pain de vie."],
+["Le calendrier que nous utilisons tous est l'œuvre du pape <b>Grégoire XIII</b>, en 1582 : on passa directement du 4 au 15 octobre."],
+["Saint Jérôme a mis plus de vingt ans à traduire la Bible en latin. Sa <b>Vulgate</b> a nourri l'Église latine pendant plus de mille ans."],
+["La date de <b>Pâques</b> change chaque année : c'est le dimanche qui suit la première pleine lune du printemps, selon une règle héritée du concile de Nicée.","paques"],
+["Pendant le temps pascal, l'<b>Angélus</b> est remplacé par le <i>Regina Caeli</i>, « Reine du ciel, réjouissez-vous ».","paques"],
+["Le Carême dure <b>40 jours</b>, en écho aux 40 jours de jeûne de Jésus au désert (Matthieu 4, 2). Les dimanches ne sont pas comptés.","careme"],
+["Pendant tout le Carême, on ne chante plus l'<b>Alléluia</b> : il éclate de nouveau pendant la veillée pascale.","careme"],
+["Le <b>rose</b> n'est porté que deux fois par an : au dimanche de Gaudete (Avent) et au dimanche de Laetare (Carême). Il marque une joie au milieu de l'attente.","avent"],
+["« <b>Avent</b> » vient du latin <i>adventus</i>, « venue » : on attend la venue du Christ à Noël et à la fin des temps.","avent"],
+["Du 17 au 23 décembre, les vêpres chantent les <b>grandes antiennes « Ô »</b> : Ô Sagesse, Ô Adonaï, Ô Rameau de Jessé… Lues à l'envers, leurs initiales latines forment <i>ERO CRAS</i> : « Je serai là demain ».","avent"],
+["Pendant les dimanches de l'Avent et du Carême, on ne chante pas le <b>Gloria</b> à la messe.","avent"],
+["La première <b>crèche vivante</b> fut organisée par saint François d'Assise à Greccio, la nuit de Noël 1223.","noel"],
+["La plus ancienne mention d'une fête de Noël le <b>25 décembre</b> se trouve dans un calendrier romain de l'an 336.","noel"],
+["Le temps de Noël ne s'arrête pas le 25 décembre : il dure jusqu'à la fête du <b>Baptême du Seigneur</b>, en janvier.","noel"]];
+let qOff=0,fOff=0;
+function share(text){
+  if(navigator.share)navigator.share({text}).catch(()=>{});
+  else if(navigator.clipboard)navigator.clipboard.writeText(text).then(()=>toast("Copié : vous pouvez le coller où vous voulez")).catch(()=>{});
+}
+function toast(t){const e=$("toast");e.textContent=t;e.classList.add("on");clearTimeout(toast.t);toast.t=setTimeout(()=>e.classList.remove("on"),2200)}
+function drawExtras(d,season){
+  const doy=Math.floor((d-D(d.getFullYear(),1,1))/864e5)+d.getFullYear()*7;
+  const q=QUOTES[(doy+qOff)%QUOTES.length];
+  $("quote").innerHTML=`« ${esc(q[0])} »<cite>${esc(q[1])}${q[2]?`<span>${esc(q[2])}</span>`:""}</cite>`;
+  $("qshare").onclick=()=>share(`« ${q[0]} »\n— ${q[1]}${q[2]?", "+q[2]:""}`);
+  const own=FACTS.filter(f=>f[1]==season),gen=FACTS.filter(f=>!f[1]);
+  const pool=own.length?[...own,...gen.filter((_,i)=>i%3==doy%3)]:gen;
+  const f=pool[(doy+fOff)%pool.length];
+  $("fact").innerHTML=f[0];
+  $("fshare").onclick=()=>share("Le saviez-vous ? "+$("fact").textContent);
+}
+$("qnext").onclick=()=>{qOff++;renderJour()};
+$("fnext").onclick=()=>{fOff++;renderJour()};
+$("vshare").onclick=()=>share($("verse").innerText.replace(/\n/," — "));
 const VREF=[["Ps",119,105],["Mt",11,28],["Jn",3,16],["Ps",23,1],["Jn",14,6],["Lc",1,38],["Ph",4,4],["Mc",1,3],["Is",9,1],["Mt",6,33],["Mt",28,20],["1Co",13,4],["Mt",5,8],["Ps",51,12],["Mc",9,23],["Jn",6,68],["Is",41,10],["Lc",1,46],["Jn",1,14],["Jn",15,4],["Ps",27,1],["Jn",2,5],["1Th",5,18],["Jn",15,12]];
 const VERSES=[["Ta parole est la lumière de mes pas, la lampe de ma route.","Psaume 118 (119), 105"],["Venez à moi, vous tous qui peinez sous le poids du fardeau, et moi, je vous procurerai le repos.","Matthieu 11, 28"],["Dieu a tellement aimé le monde qu'il a donné son Fils unique.","Jean 3, 16"],["Le Seigneur est mon berger : je ne manque de rien.","Psaume 22 (23), 1"],["Je suis le chemin, la vérité et la vie.","Jean 14, 6"],["Voici la servante du Seigneur ; que tout m'advienne selon ta parole.","Luc 1, 38"],["Soyez toujours dans la joie du Seigneur ; le Seigneur est proche.","Philippiens 4, 4-5"],["Préparez le chemin du Seigneur, rendez droits ses sentiers.","Marc 1, 3"],["Le peuple qui marchait dans les ténèbres a vu se lever une grande lumière.","Isaïe 9, 1"],["Cherchez d'abord le royaume de Dieu et sa justice.","Matthieu 6, 33"],["Je suis avec vous tous les jours jusqu'à la fin du monde.","Matthieu 28, 20"],["L'amour prend patience ; l'amour rend service.","1 Corinthiens 13, 4"],["Heureux les cœurs purs, car ils verront Dieu.","Matthieu 5, 8"],["Crée en moi un cœur pur, ô mon Dieu.","Psaume 50 (51), 12"],["Tout est possible pour celui qui croit.","Marc 9, 23"],["Seigneur, à qui irions-nous ? Tu as les paroles de la vie éternelle.","Jean 6, 68"],["Ne crains pas, car je suis avec toi.","Isaïe 41, 10"],["Mon âme exalte le Seigneur, exulte mon esprit en Dieu, mon Sauveur.","Luc 1, 46-47"],["Le Verbe s'est fait chair, il a habité parmi nous.","Jean 1, 14"],["Demeurez en moi, comme moi en vous.","Jean 15, 4"],["Le Seigneur est ma lumière et mon salut ; de qui aurais-je crainte ?","Psaume 26 (27), 1"],["Faites tout ce qu'il vous dira.","Jean 2, 5"],["Rendez grâce en toute circonstance.","1 Thessaloniciens 5, 18"],["Aimez-vous les uns les autres comme je vous ai aimés.","Jean 15, 12"]];
 
@@ -604,6 +721,7 @@ function renderJour(){
   $("nextl").innerHTML=out.map(([x,l])=>`<li><span class="dt">${x.getDate()} ${MABR[x.getMonth()]}<br>${JOURS[x.getDay()].slice(0,3)}.</span><span>${esc(l.title)}<span class="small muted" style="display:block">${esc(l.rankLab||SNAME[l.season.s])}</span></span><span class="dot" style="background:${COL[l.color][0]}"></span></li>`).join("");
   const doy=Math.floor((d-D(d.getFullYear(),1,1))/864e5);const v=VERSES[(doy+d.getFullYear())%VERSES.length];
   $("verse").innerHTML=`« ${esc(v[0])} »<cite>${esc(v[1])}</cite>`;
+  drawExtras(d,L.season.s);
   const vr=VREF[(doy+d.getFullYear())%VREF.length];
   getBook(vr[0]).then(ch=>{const t=(ch[vr[1]-1].find(x=>x[0]==vr[2])||[])[1];if(t){$("verse").innerHTML=`« ${esc(t)} »<cite>${esc(BOOKS.find(b=>b.a==vr[0]).n)} ${vr[1]}, ${vr[2]} · Bible Crampon</cite>`;$("verse").onclick=()=>openReader(vr[0],vr[1],vr[2])}}).catch(()=>{});
 }
