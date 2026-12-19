@@ -1,4 +1,6 @@
-# Missel de poche
+# Tolle Lege
+
+*« Prends et lis » — les mots entendus par saint Augustin avant sa conversion.*
 
 Application catholique installable sur téléphone (PWA) : liturgie du jour, lectures de la messe, Liturgie des heures, prières en français et en latin, chapelet interactif, Bible Crampon complète et histoire biblique.
 

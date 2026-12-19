@@ -1,5 +1,5 @@
-// Missel de poche : fonctionnement hors connexion
-const V="missel-v1";
+// Tolle Lege : fonctionnement hors connexion
+const V="tollelege-v1";
 const BOOKS="Gn Ex Lv Nb Dt Jos Jg Rt 1S 2S 1R 2R 1Ch 2Ch Esd Ne Tb Jdt Est 1M 2M Jb Ps Pr Qo Ct Sg Si Is Jr Lm Ba Ez Dn Os Jl Am Ab Jon Mi Na Ha So Ag Za Ml Mt Mc Lc Jn Ac Rm 1Co 2Co Ga Ep Ph Col 1Th 2Th 1Tm 2Tm Tt Phm He Jc 1P 2P 1Jn 2Jn 3Jn Jude Ap".split(" ");
 const SHELL=["./","index.html","manifest.webmanifest","icons/icon-192.png","icons/icon-512.png"];
 self.addEventListener("install",e=>{
