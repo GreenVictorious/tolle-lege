@@ -175,6 +175,12 @@ textarea{width:100%;min-height:90px;border-radius:12px;border:1px solid var(--li
 .ln.h-j{background:color-mix(in srgb,#f2d15a 45%,transparent)}.ln.h-v{background:color-mix(in srgb,#7cc68a 40%,transparent)}.ln.h-b{background:color-mix(in srgb,#7fb2e6 40%,transparent)}.ln.h-r{background:color-mix(in srgb,#ee9bb8 42%,transparent)}
 .ln.sel{outline:2px solid var(--gold);outline-offset:1px}
 .lcard{background:var(--card);border-radius:16px;padding:18px;margin-top:22px}
+.w{cursor:pointer;border-radius:3px;padding:0 1px}.w:active,.w:hover{background:color-mix(in srgb,var(--gold) 25%,transparent)}
+.w.g{text-decoration:underline dotted var(--gold);text-underline-offset:3px}
+.wback{display:block;width:auto;max-width:70%;border-bottom:0!important;grid-template-columns:none;white-space:nowrap;text-align:left;background:none;border:0;color:var(--gold);font:inherit;font-size:15px;padding:0 0 8px;cursor:pointer}
+ol.defs{margin:6px 0 0;padding-left:22px}ol.defs li{margin:6px 0;line-height:1.5}
+#wpill{position:fixed;left:50%;transform:translateX(-50%);bottom:84px;z-index:60;background:#1f1a17;color:#fff;border:0;border-radius:999px;padding:12px 20px;font:inherit;font-size:16px;box-shadow:0 6px 20px rgba(0,0,0,.3)}
+#wpill[hidden]{display:none}
 footer{font-size:13.5px;color:var(--mute);text-align:center;padding:24px 16px 8px}
 </style>
 </head>
@@ -301,7 +307,7 @@ footer{font-size:13.5px;color:var(--mute);text-align:center;padding:24px 16px 8p
   </div></div>
 </section>
 
-<footer>Calendrier calculé selon le calendrier romain général et le propre de France. Lectures et offices : textes liturgiques © AELF, chargés depuis api.aelf.org. Bible : traduction du chanoine Crampon (1923), domaine public. Renvois : OpenBible.info (licence CC BY). Dates historiques anciennes : approximatives.</footer>
+<footer>Calendrier calculé selon le calendrier romain général et le propre de France. Lectures et offices : textes liturgiques © AELF, chargés depuis api.aelf.org. Bible : traduction du chanoine Crampon (1923), domaine public. Renvois : OpenBible.info (licence CC BY). Définitions des mots : Wiktionnaire et Wikipédia (CC BY-SA), chargées à la demande. Dates historiques anciennes : approximatives.</footer>
 </main>
 
 <nav class="tabs" aria-label="Sections">
@@ -316,7 +322,7 @@ footer{font-size:13.5px;color:var(--mute);text-align:center;padding:24px 16px 8p
   <header class="rh"><button id="rdx" aria-label="Retour">‹</button><div><b id="rdt"></b><span id="rds" class="small muted"></span></div><button id="rdm" aria-label="Réduire le texte">A−</button><button id="rdp" aria-label="Agrandir le texte">A+</button></header>
   <div class="rbody"><article class="rd" id="rdc"></article><div class="rfoot" id="rdf"></div></div>
 </section>
-<div id="toast" role="status"></div>
+<div id="toast" role="status"></div><button id="wpill" hidden></button>
 <dialog id="dlg"><div class="dlg" id="dlgc"></div></dialog>
 
 <script>
@@ -1462,9 +1468,10 @@ function refreshVerse(a,c,v){if(!cur||cur.a!=a||cur.c!=c)return;const el=$("v"+v
 const xcache={};
 const getX=a=>xcache[a]||(xcache[a]=fetch("xref/"+a+".json").then(r=>r.ok?r.json():{}).catch(()=>{delete xcache[a];return{}}));
 async function openVerse(a,c,v){
+  wordBack=()=>openVerse(a,c,v);wordSc=BOOKS.find(b=>b.a==a).nt?"nt":"ot";
   const ch=(await getBook(a))[c-1]||[],t=(ch.find(x=>x[0]==v)||[])[1]||"",k=mk(a,c,v),m=marks[k]||{},ref=vref(a,c,v);
   document.querySelectorAll(".vs.sel").forEach(x=>x.classList.remove("sel"));$("v"+v)?.classList.add("sel");
-  $("dlgc").innerHTML=`<button class="x" id="dx" aria-label="Fermer">×</button><div class="kind">Bible Crampon</div><h2 style="margin-top:6px">${esc(ref)}</h2><p class="rd" style="margin:0">${glossify(t,new Set(),BOOKS.find(b=>b.a==a).nt?"nt":"ot")}</p>
+  $("dlgc").innerHTML=`<button class="x" id="dx" aria-label="Fermer">×</button><div class="kind">Bible Crampon</div><h2 style="margin-top:6px">${esc(ref)}</h2><p class="rd" style="margin:0">${wordsHtml(t,BOOKS.find(b=>b.a==a).nt?"nt":"ot")}</p><p class="small muted" style="margin:4px 0 0">Touchez un mot pour son explication.</p>
   <div class="sw" role="group" aria-label="Surligner">${[["j","#f2d15a","Jaune"],["v","#7cc68a","Vert"],["b","#7fb2e6","Bleu"],["r","#ee9bb8","Rose"]].map(([h,col,l])=>`<button data-h="${h}" aria-label="Surligner en ${l}" class="${m.h==h?"on":""}" style="background:${col}"></button>`).join("")}<button class="x0" data-h="">Effacer</button></div>
   <div class="acts" style="margin-top:0"><button class="btn ghost" id="vfav">${m.f?"★ Retirer des favoris":"☆ Ajouter aux favoris"}</button><button class="btn ghost" id="vcp">Copier</button><button class="btn ghost" id="vsh">Partager</button></div>
   <h3 class="muted" style="margin-top:22px">Ma note</h3><textarea id="vnote" placeholder="Une pensée, une prière, une résolution…">${esc(m.n||"")}</textarea>
@@ -1606,7 +1613,7 @@ function drawReadings(){
   <div class="acts" style="margin-top:8px"><button class="btn ghost" id="lns">Enregistrer la note</button></div>
   ${lp?`<h3 class="muted" style="margin-top:20px">Renvois du passage</h3><ul class="xl" id="lxr"><li class="muted">Chargement…</li></ul>`:""}</div>`;
   $("ltext").innerHTML=h;
-  const info={date:rd.date,ref:l.ref||"",lref,type:LT[l.type]||l.type,titre:l.titre||""};
+  const info={date:rd.date,ref:l.ref||"",lref,type:LT[l.type]||l.type,titre:l.titre||""};rd.sc=lsc;
   $("lfav").onclick=()=>{const f=!(rmarks[rk]||{}).f;saveRmark(rk,info,{f:f||undefined});$("lfav").textContent=f?"★ Lecture favorite":"☆ Ajouter aux favoris";toast(f?"Lecture ajoutée à vos passages":"Retirée des favoris")};
   $("lns").onclick=()=>{saveRmark(rk,info,{n:$("lnote").value.trim()||undefined});toast("Note enregistrée")};
   $("lsh").onclick=()=>{const t=[...$("ltext").querySelectorAll(".ln")].map(x=>x.textContent.trim()).join("\n");share(`${info.type} · ${info.ref}\n\n${t}\n\n(Textes liturgiques © AELF)`)};
@@ -1615,14 +1622,88 @@ function drawReadings(){
     ul.innerHTML=items.length?items.map(r=>`<li><button class="xr" data-r="${esc(r)}">${esc(refLabel(r))}</button><span data-p="${esc(r)}"></span></li>`).join(""):`<li class="muted">${BOOKS.find(b=>b.a==lp.a).dc?"Pas de renvois pour les livres deutérocanoniques dans cette base.":"Pas de renvoi pour ce passage."}</li>`;
     ul.querySelectorAll("span[data-p]").forEach(sp=>previewRef(sp.dataset.p).then(t=>{sp.textContent=t}).catch(()=>{}))});
 }
+/* ---------- explication d'un mot ---------- */
+let wordBack=null,wordSc="nt";
+const WRE=/aujourd[’']hui|\p{L}+(?:-\p{L}+)*/giu;
+function glFind(w,sc){const k=w.toLowerCase().replace(/’/g,"'");for(const s of [sc,sc=="nt"?"ot":"nt"]){const c=glRe(s).map.get(k)||[];const h=c.find(([f,g])=>g.i||f.replace(/’/g,"'").toLowerCase()==k&&(f[0]==f[0].toLowerCase()||w[0]!=w[0].toLowerCase()));if(h)return h[1]}return null}
+function wordsHtml(t,sc){let out="",last=0;WRE.lastIndex=0;let m;
+  while((m=WRE.exec(t))){const w=m[0];if(w.length<2)continue;out+=esc(t.slice(last,m.index))+`<span class="w${glFind(w,sc)?" g":""}" data-w="${esc(w)}">${esc(w)}</span>`;last=m.index+w.length}
+  return out+esc(t.slice(last))}
+$("dlgc").addEventListener("click",e=>{const w=e.target.closest(".w");if(w)openWord(w.dataset.w,wordSc,wordBack)});
+const dict=store.get("dict",{});
+const WM={headers:{"Api-User-Agent":"TolleLege/1.0 (https://greenvictorious.github.io/tolle-lege/)"}};
+async function wmFetch(u){for(let i=0;;i++){try{const r=await fetch(u,WM);if(r.status!=429||i>1)return r}catch(e){if(i>1)throw e}await new Promise(z=>setTimeout(z,1200*(i+1)))}}
+async function wikt(w){
+  const r=await wmFetch("https://fr.wiktionary.org/w/api.php?action=parse&prop=text&format=json&formatversion=2&redirects=1&disableeditsection=1&disabletoc=1&origin=*&page="+encodeURIComponent(w));
+  if(!r.ok)throw new Error(r.status);const j=await r.json();if(j.error||!j.parse)return null;
+  const doc=new DOMParser().parseFromString(j.parse.text,"text/html"),h2=doc.getElementById("Français");if(!h2)return null;
+  const secs=[];let cur=null;
+  for(let n=(h2.closest(".mw-heading")||h2).nextElementSibling;n;n=n.nextElementSibling){
+    if(n.matches(".mw-heading2,h2"))break;
+    const td=n.querySelector(".titredef");if(td){cur={t:td.textContent.trim(),d:[]};secs.push(cur);continue}
+    if(n.matches(".mw-heading"))cur=null;
+    if(n.tagName=="OL"&&cur&&!cur.d.length){[...n.children].forEach((li,i)=>{const c=li.cloneNode(true);c.querySelectorAll("ul,ol,dl,.sources,sup.reference").forEach(x=>x.remove());const t=c.textContent.replace(/\s+/g," ").trim();if(t&&cur.d.length<4)cur.d.push(t);
+      if(i==0&&/^Forme/.test(cur.t)){const as=[...li.querySelectorAll(":scope > a[title], :scope bdi a[title], :scope > i a[title]")].filter(a=>!/:/.test(a.title));if(as.length)cur.lem=as[as.length-1].title}})}
+  }
+  const out=secs.filter(x=>x.d.length).slice(0,4);return out.length?{w:j.parse.title,secs:out}:null;
+}
+// noms propres : on propose les articles de Wikipédia liés à la Bible, sans deviner lequel est le bon
+async function wikiFind(w){
+  try{const r=await wmFetch("https://fr.wikipedia.org/w/api.php?action=query&list=search&srlimit=4&srprop=&format=json&origin=*&srsearch="+encodeURIComponent(`intitle:"${w}" Bible`));
+  if(!r.ok)return [];const j=await r.json();return (j.query?.search||[]).map(x=>x.title)}catch(e){return []}
+}
+async function wikiSum(t){
+  const r=await wmFetch("https://fr.wikipedia.org/api/rest_v1/page/summary/"+encodeURIComponent(t.replace(/ /g,"_")));
+  if(!r.ok)throw new Error(r.status);const j=await r.json();
+  return {t:j.title,x:j.extract||"",u:j.content_urls?.mobile?.page||""};
+}
+async function lookup(w){
+  if(dict[w])return dict[w];
+  const low=w.toLowerCase(),cap=low!=w;let d=await wikt(low);if(!d&&cap)d=await wikt(w);
+  if(d&&d.secs.every(x=>/^Forme/.test(x.t))){const lem=d.secs.find(x=>x.lem)?.lem;if(lem&&lem!=d.w){const L=await wikt(lem);if(L)d.lemma=L}}
+  const res={d};
+  if(cap&&(!d||d.secs.every(x=>/Nom propre|Prénom/.test(x.t))))res.p=await wikiFind(w);
+  const ks=Object.keys(dict);if(ks.length>300)delete dict[ks[0]];dict[w]=res;store.set("dict",dict);return res;
+}
+const secHtml=d=>d.secs.map(x=>`<div class="kind" style="margin-top:14px">${esc(x.t)}</div><ol class="defs">${x.d.map(t=>`<li>${esc(t)}</li>`).join("")}</ol>`).join("");
+window.openWord=openWord;
+async function openWord(w,sc,back){
+  const g=glFind(w,sc);
+  $("dlgc").innerHTML=`<button class="x" id="dx" aria-label="Fermer">×</button>${back?`<button class="wback" id="wbk">‹ Retour au texte</button>`:""}<div class="kind">Explication</div><h2 style="margin-top:6px">${esc(w)}</h2>
+  ${g?`<div class="lcard" style="margin-top:8px;padding:14px 16px"><div class="kind">Dictionnaire biblique · ${esc(g.t)}</div><p style="margin:8px 0 10px">${esc(g.d)}</p><button class="btn ghost" id="wgl">Fiche complète et passages ›</button></div>`:""}
+  <div id="wdef"><p class="muted">Recherche de la définition…</p></div>`;
+  const dl=$("dlg");if(!dl.open)openDlg();dl.scrollTop=0;$("dx").onclick=closeDlg;
+  if(back)$("wbk").onclick=back;if(g)$("wgl").onclick=()=>openGloss(g.id);
+  if(g&&w[0]!=w[0].toLowerCase()){$("wdef").innerHTML="";return}
+  let r;try{r=await lookup(w)}catch(e){if($("wdef"))$("wdef").innerHTML=`<div class="offline">${g?"La définition du dictionnaire":"La définition"} demande une connexion internet. Réessayez quand vous aurez du réseau.</div>`;return}
+  const box=$("wdef");if(!box)return;let h="";
+  if(r.d){h+=secHtml(r.d);if(r.d.lemma)h+=`<h3 style="margin-top:20px">${esc(r.d.lemma.w)}</h3>`+secHtml(r.d.lemma)}
+  if(r.p&&r.p.length)h+=`<div class="kind" style="margin-top:14px">Dans l'encyclopédie Wikipédia</div><p class="small muted" style="margin:4px 0 6px">Plusieurs personnes peuvent porter ce nom : choisissez l'article qui correspond au texte.</p><div id="wpl">${r.p.map(t=>`<button class="btn ghost wpt" data-t="${esc(t)}" style="margin:0 6px 6px 0">${esc(t)}</button>`).join("")}</div><div id="wps"></div>`;
+  if(!h)h=g?"":`<p class="muted">Pas de définition trouvée pour ce mot.</p>`;
+  const src=[r.d?`<a href="https://fr.wiktionary.org/wiki/${encodeURIComponent(r.d.w)}" target="_blank" rel="noopener">Wiktionnaire</a>`:"",r.p&&r.p.length?"Wikipédia":""].filter(Boolean);
+  if(src.length)h+=`<p class="small muted" style="margin-top:16px">Source : ${src.join(" et ")} (CC BY-SA).</p>`;
+  box.innerHTML=h;
+  box.querySelectorAll(".wpt").forEach(b=>b.onclick=async()=>{box.querySelectorAll(".wpt").forEach(x=>x.classList.toggle("on",x==b));const ps=$("wps");ps.innerHTML=`<p class="muted">Chargement…</p>`;
+    try{const s=await wikiSum(b.dataset.t);ps.innerHTML=`<p>${esc(s.x)}</p>${s.u?`<p class="small"><a href="${esc(s.u)}" target="_blank" rel="noopener">Lire l'article complet ›</a></p>`:""}`}catch(e){ps.innerHTML=`<div class="offline">Article indisponible pour le moment.</div>`}});
+}
+// sélection directe d'un mot dans un texte (appui long)
+document.addEventListener("selectionchange",()=>{
+  const sel=getSelection(),t=sel.toString().trim().replace(/^[^\p{L}]+|[^\p{L}]+$/gu,""),pill=$("wpill");
+  const n=sel.anchorNode,host=n&&(n.nodeType==1?n:n.parentElement)?.closest("#ltext,#rdc");
+  if(!host||t.length<2||t.length>40||t.split(/\s+/).length>3){pill.hidden=true;return}
+  pill.textContent=`Expliquer « ${t} »`;pill.hidden=false;
+  pill.onclick=()=>{pill.hidden=true;sel.removeAllRanges();const sc=host.id=="ltext"?rd.sc||"nt":(cur&&BOOKS.find(b=>b.a==cur.a)?.nt?"nt":"ot");openWord(t,sc,null)};
+});
+
 /* ---------- lectures du jour interactives ---------- */
 let rmarks=store.get("rmarks",{});
 const lnc=(rk,i)=>{const h=((rmarks[rk]||{}).hl||{})[i];return h?" h-"+h:""};
-function saveRmark(rk,info,patch){const m=Object.assign({},rmarks[rk],info,patch);if(m.hl&&!Object.keys(m.hl).length)delete m.hl;if(!m.f&&!m.n&&!m.hl)delete rmarks[rk];else{m.t=Date.now();rmarks[rk]=m}store.set("rmarks",rmarks)}
+function saveRmark(rk,info,patch){const m=Object.assign({},rmarks[rk],info,patch);if(m.hl&&!Object.keys(m.hl).length)delete m.hl;delete m.sc;if(!m.f&&!m.n&&!m.hl)delete rmarks[rk];else{m.t=Date.now();rmarks[rk]=m}store.set("rmarks",rmarks)}
 function openLine(rk,info,i,text){
+  wordBack=()=>openLine(rk,info,i,text);wordSc=info.sc;
   const cur0=((rmarks[rk]||{}).hl||{})[i];
   document.querySelectorAll(".ln.sel").forEach(x=>x.classList.remove("sel"));document.querySelector(`#ltext .ln[data-i="${i}"]`)?.classList.add("sel");
-  $("dlgc").innerHTML=`<button class="x" id="dx" aria-label="Fermer">×</button><div class="kind">${esc(info.type)} · ${esc(info.ref)}</div><p class="rd" style="margin:10px 0 0">${esc(text)}</p>
+  $("dlgc").innerHTML=`<button class="x" id="dx" aria-label="Fermer">×</button><div class="kind">${esc(info.type)} · ${esc(info.ref)}</div><p class="rd" style="margin:10px 0 0">${wordsHtml(text,info.sc)}</p><p class="small muted" style="margin:4px 0 0">Touchez un mot pour son explication.</p>
   <div class="sw" role="group" aria-label="Surligner">${[["j","#f2d15a","Jaune"],["v","#7cc68a","Vert"],["b","#7fb2e6","Bleu"],["r","#ee9bb8","Rose"]].map(([h,col,l])=>`<button data-h="${h}" aria-label="Surligner en ${l}" class="${cur0==h?"on":""}" style="background:${col}"></button>`).join("")}<button class="x0" data-h="">Effacer</button></div>
   <div class="acts" style="margin-top:0"><button class="btn ghost" id="lcp">Copier</button><button class="btn ghost" id="lsh2">Partager</button>${parseRef(info.lref)?`<button class="btn ghost xr" data-r="${esc(info.lref)}" style="color:inherit;text-decoration:none">Voir dans la Bible</button>`:""}</div>`;
   openDlg();$("dx").onclick=closeDlg;

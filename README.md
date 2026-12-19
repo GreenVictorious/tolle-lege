@@ -24,5 +24,6 @@ L'application fonctionne ensuite hors connexion : la Bible entière est enregist
 - `manifest.webmanifest`, `icons/` : installation
 - `bible/` : un fichier par livre (73 livres)
 - `xref/` : renvois entre versets (OpenBible.info, CC BY), convertis à la numérotation de la Bible Crampon
+- Explications de mots : Wiktionnaire et Wikipédia en français (CC BY-SA), chargés à la demande quand on touche un mot
 
 Les versets Matthieu 11, 7-15, Matthieu 24, 36 et Sagesse 7, 7-14, absents des fichiers De Fide, ont été complétés à partir de l'édition électronique de la Bible Crampon du projet [gnodet/epubs](https://github.com/gnodet/epubs).
