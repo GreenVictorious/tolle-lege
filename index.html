@@ -152,6 +152,25 @@ dialog::backdrop{background:rgb(0 0 0/.45)}
 .fact b{color:var(--gold)}
 #toast{position:fixed;left:50%;bottom:calc(80px + env(safe-area-inset-bottom,0px));transform:translateX(-50%);background:var(--ink);color:var(--bg);padding:10px 18px;border-radius:99px;font-size:15px;z-index:30;opacity:0;transition:opacity .2s;pointer-events:none}
 #toast.on{opacity:1}
+.gl{text-decoration:underline dotted color-mix(in srgb,var(--gold) 70%,transparent);text-underline-offset:3px;text-decoration-thickness:2px;cursor:pointer}
+.xr{background:none;border:0;padding:0;font:inherit;color:var(--gold);text-decoration:underline;text-underline-offset:3px;cursor:pointer;text-align:start}
+.ref .xr,.rf .xr{font-size:inherit}
+.vs{cursor:pointer;border-radius:4px;transition:background .15s}
+.vs.h-j{background:color-mix(in srgb,#f2d15a 45%,transparent)}.vs.h-v{background:color-mix(in srgb,#7cc68a 40%,transparent)}.vs.h-b{background:color-mix(in srgb,#7fb2e6 40%,transparent)}.vs.h-r{background:color-mix(in srgb,#ee9bb8 42%,transparent)}
+.vs.sel{outline:2px solid var(--gold);outline-offset:1px}
+.vs .fv,.vs .nt{color:var(--gold);font-size:.8em;margin-left:2px}
+.sw{display:flex;gap:10px;flex-wrap:wrap;margin:14px 0}
+.sw button{width:44px;height:44px;border-radius:50%;border:2px solid var(--line)}
+.sw button.on{border-color:var(--ink)}
+.sw .x0{background:var(--bg);font-size:13px;width:auto;border-radius:99px;padding:0 14px}
+textarea{width:100%;min-height:90px;border-radius:12px;border:1px solid var(--line);background:var(--bg);color:var(--ink);font:16px/1.5 inherit;padding:10px 12px}
+.xl{list-style:none;padding:0;margin:6px 0 0}
+.xl li{border-bottom:1px solid var(--line);padding:10px 0}
+.xl li span{display:block;font-size:15px;color:var(--mute);margin-top:2px}
+.glist{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,230px),1fr));gap:8px;margin-top:10px}
+.glist button{text-align:start;border:1px solid var(--line);background:var(--bg);border-radius:12px;padding:10px 14px;min-height:44px;font-size:16px}
+.glist button span{display:block;font-size:13px;color:var(--mute)}
+.kind{font-size:14px;color:var(--gold)}
 footer{font-size:13.5px;color:var(--mute);text-align:center;padding:24px 16px 8px}
 </style>
 </head>
@@ -253,7 +272,7 @@ footer{font-size:13.5px;color:var(--mute);text-align:center;padding:24px 16px 8p
     <div class="prog" style="max-width:420px"><div id="bprog"></div></div>
     <input class="search" id="bq" type="search" placeholder="Chercher un livre (ex. Isaïe, Jn, sagesse)" aria-label="Chercher un livre">
     <div class="chips" id="bf"></div>
-    <button class="btn ghost" id="bfull" style="margin-top:6px">Rechercher ce mot dans le texte de la Bible</button>
+    <div class="acts" style="margin-top:6px"><button class="btn ghost" id="bfull">Rechercher dans le texte</button><button class="btn ghost" id="bmine">Mes passages</button></div>
   </div></div>
   <div class="band" id="bres" hidden><div class="wrap"><h2 id="bresh"></h2><div id="bresl"></div></div></div>
   <div class="band"><div class="wrap" id="blist"></div></div>
@@ -268,12 +287,17 @@ footer{font-size:13.5px;color:var(--mute);text-align:center;padding:24px 16px 8p
   </div></div>
   <div class="band"><div class="wrap">
     <ul class="tl" id="tl"></ul>
+    <h2 style="margin-top:40px" id="dico">Dictionnaire biblique</h2>
+    <p class="muted" style="margin-top:-6px">Personnages, lieux et mots de la Bible. Dans les textes, ils sont soulignés : touchez-les pour ouvrir leur fiche.</p>
+    <input class="search" id="gq" type="search" placeholder="Chercher (ex. Élie, Pâque, Sanhédrin)" aria-label="Chercher dans le dictionnaire">
+    <div class="chips" id="gf"></div>
+    <div class="glist" id="glist"></div>
     <h2 style="margin-top:40px">Quiz biblique</h2>
     <div class="card quiz" id="quiz"></div>
   </div></div>
 </section>
 
-<footer>Calendrier calculé selon le calendrier romain général et le propre de France. Lectures et offices : textes liturgiques © AELF, chargés depuis api.aelf.org. Bible : traduction du chanoine Crampon (1923), domaine public. Dates historiques anciennes : approximatives.</footer>
+<footer>Calendrier calculé selon le calendrier romain général et le propre de France. Lectures et offices : textes liturgiques © AELF, chargés depuis api.aelf.org. Bible : traduction du chanoine Crampon (1923), domaine public. Renvois : OpenBible.info (licence CC BY). Dates historiques anciennes : approximatives.</footer>
 </main>
 
 <nav class="tabs" aria-label="Sections">
@@ -666,7 +690,7 @@ function drawExtras(d,season){
   const own=FACTS.filter(f=>f[1]==season),gen=FACTS.filter(f=>!f[1]);
   const pool=own.length?[...own,...gen.filter((_,i)=>i%3==doy%3)]:gen;
   const f=pool[(doy+fOff)%pool.length];
-  $("fact").innerHTML=f[0];
+  $("fact").innerHTML=linkRefs(f[0]);
   $("fshare").onclick=()=>share("Le saviez-vous ? "+$("fact").textContent);
 }
 $("qnext").onclick=()=>{qOff++;renderJour()};
@@ -1067,7 +1091,7 @@ function renderRos(){
   svg+=`<path d="M146 398h8v8h8v6h-8v16h-8v-16h-8v-6h8z" fill="${cc?"var(--gold)":"var(--ink)"}"/>`;
   $("rsvg").innerHTML=svg;
   $("rstep").textContent=st.l+" · "+set.t;
-  if(st.m!=null){const m=set.m[st.m];$("rmys").textContent=ord(st.m+1)+" mystère : "+m[0];$("rref").textContent=m[1]+" · Fruit du mystère : "+m[2]}
+  if(st.m!=null){const m=set.m[st.m];$("rmys").textContent=ord(st.m+1)+" mystère : "+m[0];$("rref").innerHTML=linkRefs(esc(m[1]))+" · Fruit du mystère : "+esc(m[2])}
   else{$("rmys").textContent=st.k=="salve"?"Salve Regina":"Introduction";$("rref").textContent=set.t+" — traditionnellement le "+set.days}
   $("rtxt").innerHTML=st.k.split("+").map(k=>`<b>${esc(P[k].t)}</b>\n${fmt(ptext(k))}`).join("\n\n");
   $("rprog").style.width=(ros.i/(STEPS.length-1)*100)+"%";
@@ -1204,7 +1228,7 @@ let hfil="tout";
 function renderHist(){
   $("hf").innerHTML=[["tout","Tout"],["s","Histoire du salut"],["t","Histoire du texte"]].map(([k,t])=>`<button data-k="${k}" class="${k==hfil?"on":""}">${t}</button>`).join("");
   $("tl").innerHTML=TL.map(([era,c,items])=>{const it=items.filter(x=>hfil=="tout"||x[1]==hfil);if(!it.length)return"";
-    return `<li class="era" style="display:block">${esc(era)}</li>`+it.map(x=>`<li style="--c:${c}"><span class="yr">${esc(x[0])}</span><span><b>${esc(x[2])}</b><p>${esc(x[3])}</p>${x[4]?`<span class="rf">${esc(x[4])}</span>`:""}</span></li>`).join("")}).join("");
+    return `<li class="era" style="display:block">${esc(era)}</li>`+it.map(x=>`<li style="--c:${c}"><span class="yr">${esc(x[0])}</span><span><b>${esc(x[2])}</b><p>${esc(x[3])}</p>${x[4]?`<span class="rf">${linkRefs(esc(x[4]))}</span>`:""}</span></li>`).join("")}).join("");
 }
 $("hf").onclick=e=>{const b=e.target.closest("button");if(!b)return;hfil=b.dataset.k;renderHist();snap()};
 
@@ -1220,6 +1244,260 @@ function renderQuiz(){
   el.querySelector(".opts").onclick=e=>{const b=e.target.closest("button");if(!b||qz.ans!=null)return;qz.ans=+b.dataset.i;if(qz.ans==ok)qz.score++;renderQuiz();snap()};
   if($("qn"))$("qn").onclick=()=>{qz.i++;qz.ans=null;renderQuiz();snap()};
 }
+
+/* ---------- dictionnaire biblique : [id, genre, titre, formes, portée, casse, description, passages] ---------- */
+const GL=[
+["abraham","p","Abraham","Abraham|Abram","","","Le « père des croyants ». Dieu l'appelle à quitter son pays pour la terre de Canaan et lui promet une descendance aussi nombreuse que les étoiles. Sa foi est éprouvée quand Dieu lui demande d'offrir son fils Isaac. Juifs, chrétiens et musulmans se réclament de lui.","Gn 12, 1-9|Gn 15, 1-6|Gn 22, 1-19|Rm 4, 1-25|He 11, 8-19"],
+["sara","p","Sara","Sara|Saraï","ot","","Épouse d'Abraham. Stérile et âgée, elle met au monde Isaac, l'enfant de la promesse. Dieu change son nom de Saraï en Sara, « princesse ».","Gn 17, 15-19|Gn 18, 1-15|Gn 21, 1-7"],
+["isaac","p","Isaac","Isaac","","","Fils d'Abraham et de Sara, né dans leur vieillesse. Son sacrifice, arrêté par l'ange, a été lu par les Pères de l'Église comme une figure de la Passion du Christ. Époux de Rébecca, père d'Ésaü et de Jacob.","Gn 21, 1-7|Gn 22, 1-19|Gn 24"],
+["jacob","p","Jacob (Israël)","Jacob","","","Fils d'Isaac, il obtient la bénédiction paternelle à la place de son frère Ésaü. Après une nuit de lutte avec Dieu, il reçoit le nom d'Israël. Ses douze fils sont les ancêtres des douze tribus.","Gn 27|Gn 28, 10-22|Gn 32, 25-33"],
+["joseph-ot","p","Joseph, fils de Jacob","Joseph","ot","","Fils préféré de Jacob, vendu par ses frères et emmené en Égypte. Devenu l'intendant de Pharaon, il sauve sa famille de la famine et pardonne à ses frères : le mal qu'ils voulaient, Dieu l'a changé en bien.","Gn 37|Gn 41, 37-57|Gn 45, 1-15|Gn 50, 15-21"],
+["moise","p","Moïse","Moïse","","","Le grand prophète et législateur d'Israël. Sauvé des eaux et élevé à la cour de Pharaon, il reçoit au buisson ardent la révélation du nom de Dieu et la mission de libérer son peuple. Il conduit l'Exode, reçoit la Loi au Sinaï et meurt en vue de la Terre promise.","Ex 2, 1-10|Ex 3, 1-15|Ex 14|Ex 20, 1-17|Dt 34"],
+["aaron","p","Aaron","Aaron","","","Frère aîné de Moïse et son porte-parole devant Pharaon. Consacré premier grand prêtre, il est l'ancêtre de la lignée des prêtres. Il cède pourtant au peuple en fabriquant le veau d'or.","Ex 4, 10-17|Ex 28, 1-5|Ex 32"],
+["marie-ot","p","Marie, sœur de Moïse","Marie","ot","","Sœur de Moïse et d'Aaron (Myriam en hébreu). Prophétesse, elle entonne le chant de victoire après le passage de la mer Rouge.","Ex 15, 20-21|Nb 12"],
+["josue","p","Josué","Josué","ot","","Successeur de Moïse. Il fait traverser le Jourdain au peuple et conduit l'entrée en Canaan. Son nom hébreu, Yehoshua, « le Seigneur sauve », est le même que celui de Jésus.","Jos 1, 1-9|Jos 3|Jos 24, 14-28"],
+["adam","p","Adam","Adam","","","Le premier homme, tiré de la terre (« adamah » en hébreu). Saint Paul présente le Christ comme le nouvel Adam, qui rétablit ce que la désobéissance du premier avait perdu.","Gn 2, 4-25|Gn 3|Rm 5, 12-21|1Co 15, 20-22"],
+["eve","p","Ève","Ève|Eve","","","La première femme, « mère de tous les vivants ». Les Pères de l'Église voient en Marie la nouvelle Ève, dont l'obéissance répare la désobéissance de la première.","Gn 2, 18-24|Gn 3, 1-20"],
+["cain","p","Caïn","Caïn","","","Fils aîné d'Adam et d'Ève, cultivateur. Jaloux de son frère Abel, il le tue : c'est le premier meurtre de la Bible.","Gn 4, 1-16|1Jn 3, 11-12"],
+["abel","p","Abel","Abel","","","Berger, second fils d'Adam et d'Ève, dont l'offrande plaît à Dieu. Tué par son frère Caïn, il est le premier des justes mis à mort.","Gn 4, 1-10|Mt 23, 35|He 11, 4"],
+["noe","p","Noé","Noé","","","Homme juste qui construit l'arche sur l'ordre de Dieu et survit au déluge avec sa famille et les animaux. Dieu conclut avec lui une alliance dont l'arc-en-ciel est le signe.","Gn 6, 9-22|Gn 8|Gn 9, 8-17"],
+["melchisedech","p","Melchisédech","Melchisédech","","","Roi de Salem et prêtre du Dieu Très-Haut, il bénit Abraham en offrant du pain et du vin. La lettre aux Hébreux voit en lui la figure du sacerdoce éternel du Christ.","Gn 14, 18-20|Ps 110, 4|He 7, 1-17"],
+["ruth","p","Ruth","Ruth","","","Moabite restée fidèle à sa belle-mère Noémi : « Ton peuple sera mon peuple, et ton Dieu sera mon Dieu ». Épouse de Booz, elle est l'arrière-grand-mère du roi David.","Rt 1, 16-17|Rt 4, 13-17|Mt 1, 5"],
+["booz","p","Booz","Booz","","","Propriétaire de Bethléem qui accueille Ruth dans ses champs puis l'épouse. Ancêtre de David et de Jésus.","Rt 2|Rt 4|Mt 1, 5"],
+["debora","p","Débora","Débora","","","Prophétesse et juge d'Israël, qui conduit la victoire contre les Cananéens. Son cantique est l'un des plus anciens poèmes de la Bible.","Jg 4|Jg 5"],
+["gedeon","p","Gédéon","Gédéon","","","Juge d'Israël appelé par l'ange alors qu'il se croyait le plus petit de sa famille. Avec trois cents hommes seulement, il délivre Israël des Madianites.","Jg 6, 11-24|Jg 7"],
+["samuel","p","Samuel","Samuel","","","Prophète consacré à Dieu dès l'enfance par sa mère Anne. Appelé la nuit au sanctuaire, il répond : « Parle, ton serviteur écoute ». Il donne l'onction royale à Saül puis à David.","1S 1, 20-28|1S 3|1S 16, 1-13"],
+["saul","p","Saül","Saül","ot","","Premier roi d'Israël, oint par Samuel vers 1030 av. J.-C. Rejeté pour sa désobéissance, il poursuit David par jalousie et meurt au combat contre les Philistins.","1S 10, 1|1S 15|1S 31"],
+["david","p","David","David","","","Berger de Bethléem, vainqueur de Goliath, devenu roi d'Israël vers l'an 1000 av. J.-C. ; il fait de Jérusalem sa capitale. Après son péché avec Bethsabée, il se repent. Dieu lui promet une dynastie éternelle, accomplie dans le Christ, « fils de David ». La tradition lui attribue de nombreux psaumes.","1S 16, 1-13|1S 17|2S 7, 1-17|2S 12, 1-13|Ps 51"],
+["bethsabee","p","Bethsabée","Bethsabée","","","Épouse d'Urie, que David prend avant de faire tuer son mari. Elle devient la mère du roi Salomon et figure dans la généalogie de Jésus.","2S 11|1R 1, 11-31|Mt 1, 6"],
+["jesse","p","Jessé","Jessé","","","Père de David, de Bethléem. Isaïe annonce qu'un rameau sortira de la souche de Jessé : d'où « l'arbre de Jessé », la généalogie du Christ représentée dans l'art chrétien.","Is 11, 1-5|1S 16, 1-13|Mt 1, 5-6"],
+["salomon","p","Salomon","Salomon","","","Fils de David et de Bethsabée, roi d'Israël célèbre pour sa sagesse. Il bâtit le premier Temple de Jérusalem. À la fin de sa vie, ses épouses étrangères le détournent vers d'autres dieux.","1R 3, 4-28|1R 8|1R 11, 1-13"],
+["elie","p","Élie","Élie|Elie","","","Grand prophète du royaume du Nord au IXe siècle av. J.-C. Il défie les prophètes de Baal au Carmel et rencontre Dieu dans le murmure d'une brise légère, à l'Horeb. Enlevé au ciel sur un char de feu, il est attendu comme le précurseur du Messie ; il apparaît à la Transfiguration.","1R 18, 20-40|1R 19, 9-13|2R 2, 1-13|Ml 3, 23-24|Mt 17, 1-13"],
+["elisee","p","Élisée","Élisée|Elisée","","","Disciple et successeur d'Élie, prophète aux nombreux miracles, dont la guérison de Naaman le Syrien, que Jésus rappelle à Nazareth.","2R 2|2R 5|Lc 4, 27"],
+["isaie","p","Isaïe","Isaïe","","","Prophète de Jérusalem au VIIIe siècle av. J.-C., le plus cité dans le Nouveau Testament. Il annonce l'Emmanuel et le Serviteur souffrant. Le livre qui porte son nom réunit aussi des oracles plus tardifs.","Is 6, 1-8|Is 7, 14|Is 53|Lc 4, 16-21"],
+["jeremie","p","Jérémie","Jérémie","","","Prophète au temps de la chute de Jérusalem (fin du VIIe et début du VIe siècle av. J.-C.). Persécuté pour avoir annoncé la catastrophe, il annonce aussi une Alliance nouvelle, écrite dans les cœurs.","Jr 1, 4-10|Jr 31, 31-34|Jr 38, 1-13"],
+["ezechiel","p","Ézéchiel","Ézéchiel|Ezéchiel","","","Prêtre et prophète déporté à Babylone. Ses grandes visions : la gloire de Dieu, les ossements desséchés qui reprennent vie, l'eau qui jaillit du Temple et assainit tout.","Ez 1|Ez 37, 1-14|Ez 47, 1-12"],
+["daniel","p","Daniel","Daniel","","","Jeune Juif déporté à Babylone, resté fidèle à Dieu à la cour des rois, sauvé de la fosse aux lions. Ses visions annoncent le « Fils d'homme » venant sur les nuées du ciel.","Dn 1|Dn 6|Dn 7, 13-14"],
+["jonas","p","Jonas","Jonas","","","Prophète envoyé à Ninive, qui fuit sa mission et passe trois jours dans le ventre d'un grand poisson. Jésus en fait le signe de sa propre résurrection.","Jon 1|Jon 3|Mt 12, 38-41"],
+["tobie","p","Tobie","Tobie","","","Fils du pieux Tobit. Il voyage accompagné de l'ange Raphaël, qu'il ne reconnaît pas, épouse Sara et guérit son père aveugle. Le livre célèbre la prière, l'aumône et la fidélité des époux.","Tb 5|Tb 8|Tb 11"],
+["raphael","p","Raphaël","Raphaël","","","Archange qui accompagne Tobie et guérit son père. Son nom signifie « Dieu guérit ». Il est fêté le 29 septembre avec Michel et Gabriel.","Tb 5|Tb 12"],
+["gabriel","p","Gabriel","Gabriel","","","Archange messager, « force de Dieu ». Il explique ses visions à Daniel, annonce à Zacharie la naissance de Jean-Baptiste, et à Marie celle de Jésus.","Dn 8, 15-19|Lc 1, 11-20|Lc 1, 26-38"],
+["michel","p","Michel","Michel","","","Archange dont le nom signifie « Qui est comme Dieu ? ». Protecteur du peuple de Dieu, il combat le dragon dans l'Apocalypse.","Dn 12, 1|Ap 12, 7-9|Jude 1, 9"],
+["judith","p","Judith","Judith","","","Veuve pieuse de Béthulie qui sauve son peuple en tranchant la tête du général Holopherne. Figure de la confiance en Dieu face au danger.","Jdt 8|Jdt 13"],
+["esther","p","Esther","Esther","","","Jeune Juive devenue reine de Perse. Elle risque sa vie pour intercéder auprès du roi et sauver son peuple d'un massacre. La fête juive de Pourim en fait mémoire.","Est 4|Est 7"],
+["mardochee","p","Mardochée","Mardochée","","","Cousin et tuteur d'Esther. Il refuse de se prosterner devant Aman et déjoue le complot contre les Juifs.","Est 2, 5-7|Est 10"],
+["nabuchodonosor","p","Nabuchodonosor","Nabuchodonosor","","","Roi de Babylone de 605 à 562 av. J.-C. Il prend Jérusalem, détruit le Temple en 587 et déporte le peuple.","2R 25|Dn 3"],
+["cyrus","p","Cyrus","Cyrus","","","Roi des Perses qui prend Babylone en 539 av. J.-C. et permet aux exilés de rentrer à Jérusalem. Isaïe l'appelle l'« oint » du Seigneur.","2Ch 36, 22-23|Esd 1, 1-4|Is 45, 1"],
+["job","p","Job","Job","","","Homme juste et prospère, frappé par le malheur, qui crie vers Dieu sans le renier. Son livre interroge le mystère de la souffrance de l'innocent.","Jb 1|Jb 38|Jb 42"],
+["machabee","p","Judas Maccabée","Machabée|Judas","ot","","Fils du prêtre Mathathias, chef de la révolte juive contre le roi Antiochos IV à partir de 167 av. J.-C. Il reprend Jérusalem et purifie le Temple : c'est l'origine de la fête de Hanoucca.","1M 3|1M 4, 36-59|2M 12, 38-46"],
+["zacharie-ot","p","Zacharie, prophète","Zacharie","ot","","Prophète du retour d'exil, vers 520 av. J.-C. Il annonce un roi juste et humble, monté sur un âne : l'Évangile y voit l'entrée de Jésus à Jérusalem.","Za 9, 9|Mt 21, 4-5"],
+["marie","p","La Vierge Marie","Marie","nt","","Mère de Jésus. À l'Annonciation, elle répond à l'ange : « Voici la servante du Seigneur ». On la retrouve à Cana, au pied de la Croix et au Cénacle avec les apôtres. L'Église la vénère comme Mère de Dieu. Attention : plusieurs femmes de l'Évangile portent ce nom (Marie-Madeleine, Marie de Béthanie, Marie femme de Clopas).","Lc 1, 26-38|Lc 1, 39-56|Jn 2, 1-12|Jn 19, 25-27|Ac 1, 14"],
+["joseph","p","Saint Joseph","Joseph","nt","","Époux de la Vierge Marie, descendant de David, artisan à Nazareth. Averti en songe, il accueille Marie et protège l'Enfant en fuyant en Égypte. Patron de l'Église universelle, fêté le 19 mars.","Mt 1, 18-25|Mt 2, 13-23|Lc 2, 41-52"],
+["madeleine","p","Marie-Madeleine","Marie-Madeleine|Madeleine","","","Disciple de Jésus, délivrée de sept démons, qui le suit jusqu'à la Croix. Premier témoin de la Résurrection, elle est appelée « l'apôtre des apôtres ». Fêtée le 22 juillet.","Lc 8, 1-3|Jn 19, 25|Jn 20, 1-18"],
+["jean-baptiste","p","Jean-Baptiste","Jean-Baptiste","","","Fils de Zacharie et d'Élisabeth, parent de Jésus. Prophète au désert, il appelle à la conversion et baptise Jésus dans le Jourdain, qu'il désigne comme « l'Agneau de Dieu ». Hérode Antipas le fait décapiter.","Lc 1, 57-80|Mt 3, 1-17|Jn 1, 29-36|Mc 6, 17-29"],
+["jean","p","Jean","Jean","nt","","Dans le Nouveau Testament, ce nom désigne surtout deux personnes. Jean le Baptiste, le précurseur. Et l'apôtre Jean, fils de Zébédée et frère de Jacques, que la tradition identifie au « disciple que Jésus aimait » et à l'auteur du quatrième Évangile.","Mc 1, 4-8|Mc 1, 19-20|Jn 13, 23-25|Jn 19, 26-27"],
+["elisabeth","p","Élisabeth","Élisabeth|Elisabeth","nt","","Parente de Marie et épouse du prêtre Zacharie. Âgée et stérile, elle met au monde Jean-Baptiste. À la Visitation, elle salue Marie : « Tu es bénie entre les femmes ».","Lc 1, 5-25|Lc 1, 39-45"],
+["zacharie","p","Zacharie, père de Jean-Baptiste","Zacharie","nt","","Prêtre, époux d'Élisabeth. Devenu muet pour n'avoir pas cru l'ange, il retrouve la parole à la naissance de son fils et chante le Benedictus.","Lc 1, 5-25|Lc 1, 57-79"],
+["pierre","p","Saint Pierre","Simon-Pierre|Céphas|Pierre","nt","","Simon, pêcheur de Galilée, à qui Jésus donne le nom de Pierre (Céphas, « le roc »). Chef des Douze, il renie Jésus trois fois, puis lui redit trois fois son amour. Il prêche à la Pentecôte et meurt martyr à Rome : il est le premier pape.","Mt 4, 18-20|Mt 16, 13-19|Lc 22, 54-62|Jn 21, 15-19|Ac 2, 14-41"],
+["paul","p","Saint Paul","Paul|Saul","nt","","Saul de Tarse, pharisien qui persécutait les chrétiens, converti par le Christ ressuscité sur le chemin de Damas. Apôtre des nations, il fonde des Églises dans tout l'Empire romain et écrit des lettres qui forment une grande part du Nouveau Testament. Martyr à Rome.","Ac 9, 1-22|Ac 17, 16-34|1Co 15, 8-10|Ph 3, 4-14|2Tm 4, 6-8"],
+["andre","p","Saint André","André","nt","","Frère de Simon-Pierre, pêcheur, d'abord disciple de Jean-Baptiste. Il est le premier à suivre Jésus et lui amène son frère. Fêté le 30 novembre.","Jn 1, 35-42|Mt 4, 18-20"],
+["thomas","p","Saint Thomas","Thomas","nt","","Un des Douze, surnommé Didyme, « le jumeau ». D'abord incrédule devant la Résurrection, il confesse ensuite : « Mon Seigneur et mon Dieu ! »","Jn 11, 16|Jn 20, 24-29"],
+["matthieu","p","Saint Matthieu","Matthieu","nt","","Publicain appelé par Jésus à son bureau de taxes, devenu l'un des Douze. La tradition lui attribue le premier Évangile. Il est aussi appelé Lévi.","Mt 9, 9-13|Mc 2, 14"],
+["philippe","p","Philippe","Philippe","nt","","L'apôtre Philippe, de Bethsaïde, qui demande à Jésus : « Seigneur, montre-nous le Père ». Un autre Philippe, l'un des sept diacres, baptise l'eunuque éthiopien dans les Actes.","Jn 1, 43-46|Jn 14, 8-11|Ac 8, 26-40"],
+["barthelemy","p","Saint Barthélemy","Barthélemy","nt","","Un des Douze, souvent identifié à Nathanaël, « un véritable Israélite » selon Jésus.","Mt 10, 1-4|Jn 1, 45-51"],
+["judas","p","Judas Iscariote","Judas Iscariote|Iscariote|Judas","nt","","L'un des Douze, qui livre Jésus pour trente pièces d'argent. Attention : un autre apôtre, Jude, est aussi appelé Judas, fils de Jacques.","Mt 26, 14-16|Mt 26, 47-50|Mt 27, 3-5|Ac 1, 15-20"],
+["lazare","p","Lazare","Lazare","","","Frère de Marthe et de Marie de Béthanie, ami de Jésus, ramené à la vie quatre jours après sa mort. Un autre Lazare est le pauvre de la parabole du riche.","Jn 11, 1-44|Jn 12, 1-11|Lc 16, 19-31"],
+["marthe","p","Marthe","Marthe","","","Sœur de Marie et de Lazare, à Béthanie, active à servir Jésus. Avant la résurrection de son frère, elle confesse : « Tu es le Christ, le Fils de Dieu ».","Lc 10, 38-42|Jn 11, 20-27"],
+["nicodeme","p","Nicodème","Nicodème","","","Pharisien et membre du Sanhédrin, venu voir Jésus de nuit pour l'entendre parler de « naître de nouveau ». Il participe à l'ensevelissement de Jésus.","Jn 3, 1-21|Jn 19, 39-42"],
+["zachee","p","Zachée","Zachée","nt","","Chef des publicains de Jéricho, de petite taille, qui monte sur un sycomore pour voir Jésus. Jésus s'invite chez lui, et Zachée se convertit.","Lc 19, 1-10"],
+["pilate","p","Ponce Pilate","Ponce-Pilate|Ponce Pilate|Pilate","","","Gouverneur romain de Judée de 26 à 36. Il juge Jésus, le reconnaît innocent, mais le livre à la crucifixion. Son nom figure dans le Credo, qui ancre ainsi la Passion dans l'histoire.","Mt 27, 11-26|Jn 18, 28-40|Jn 19, 1-22"],
+["caiphe","p","Caïphe","Caïphe","","","Grand prêtre de 18 à 36, qui préside le procès de Jésus devant le Sanhédrin. Il avait déclaré qu'il valait mieux qu'un seul homme meure pour le peuple.","Jn 11, 49-52|Mt 26, 57-66"],
+["herode","p","Hérode","Hérode","","","Plusieurs souverains portent ce nom : Hérode le Grand, roi à la naissance de Jésus (massacre des Innocents) ; son fils Hérode Antipas, qui fait décapiter Jean-Baptiste et voit Jésus pendant la Passion ; Hérode Agrippa Ier, qui fait mourir l'apôtre Jacques.","Mt 2, 1-18|Mc 6, 14-29|Lc 23, 6-12|Ac 12, 1-23"],
+["barabbas","p","Barabbas","Barabbas","","","Prisonnier arrêté pour une émeute et un meurtre, que la foule fait libérer à la place de Jésus.","Mc 15, 6-15|Lc 23, 18-25"],
+["joseph-arimathie","p","Joseph d'Arimathie","Joseph d’Arimathie|Joseph d'Arimathie","","","Membre du Sanhédrin et disciple de Jésus en secret. Il obtient de Pilate le corps de Jésus et le dépose dans son tombeau neuf.","Mt 27, 57-60|Jn 19, 38-42"],
+["etienne","p","Saint Étienne","Étienne","nt","","Un des sept premiers diacres, plein de grâce et de force. Premier martyr chrétien, il est lapidé en pardonnant à ses bourreaux, sous les yeux de Saul. Fêté le 26 décembre.","Ac 6, 1-15|Ac 7, 54-60"],
+["barnabe","p","Saint Barnabé","Barnabé","","","Lévite originaire de Chypre. C'est lui qui présente Paul aux apôtres, puis l'accompagne lors de son premier voyage missionnaire.","Ac 4, 36-37|Ac 9, 26-27|Ac 13, 1-3"],
+["timothee","p","Saint Timothée","Timothée","nt","","Disciple et collaborateur de Paul, qui lui adresse deux lettres. Selon la tradition, il fut évêque d'Éphèse.","Ac 16, 1-3|1Tm 1, 1-2|2Tm 1, 1-5"],
+["corneille","p","Corneille","Corneille","","","Centurion romain de Césarée, homme pieux. Baptisé par Pierre avec toute sa maison, il est le premier païen accueilli dans l'Église.","Ac 10"],
+["gamaliel","p","Gamaliel","Gamaliel","nt","","Docteur de la Loi respecté, maître de Paul. Il conseille la prudence au Sanhédrin envers les apôtres : si leur œuvre vient de Dieu, rien ne pourra la détruire.","Ac 5, 34-39|Ac 22, 3"],
+["satan","p","Satan","Satan","","","« L'adversaire » : l'ange déchu qui accuse et tente l'homme. Jésus le repousse au désert, et vient détruire son pouvoir.","Jb 1, 6-12|Mt 4, 1-11|Ap 12, 7-12"],
+["jerusalem","l","Jérusalem","Jérusalem","","","Ville sainte prise par David vers l'an 1000 av. J.-C., où Salomon bâtit le Temple. Lieu de la Passion, de la Résurrection et de la Pentecôte. L'Apocalypse annonce la Jérusalem céleste.","2S 5, 6-10|Ps 122|Lc 19, 41-44|Ap 21, 1-4"],
+["sion","l","Sion","Sion","","","Colline de Jérusalem où se trouvait la forteresse prise par David. Par extension, la ville sainte et tout le peuple de Dieu.","2S 5, 7|Ps 87|Is 2, 3"],
+["bethleem","l","Bethléem","Bethléem","","","Village de Judée, patrie de David, où naît Jésus comme l'avait annoncé le prophète Michée. Son nom signifie « maison du pain ».","Mi 5, 1|Lc 2, 1-20|Mt 2, 1-12"],
+["nazareth","l","Nazareth","Nazareth","","","Village de Galilée où Marie reçoit l'annonce de l'ange et où Jésus grandit, d'où son nom de « Nazaréen ».","Lc 1, 26-27|Lc 2, 39-40|Lc 4, 16-30"],
+["galilee","l","Galilée","Galilée","","","Région du nord du pays, autour du lac de Tibériade. Jésus y passe la plus grande partie de sa vie publique et y appelle ses premiers disciples.","Mt 4, 12-25|Mc 1, 14-20"],
+["capharnaum","l","Capharnaüm","Capharnaüm","","","Ville au bord du lac de Galilée, centre de la prédication de Jésus. Il y demeure chez Pierre et y accomplit de nombreux miracles.","Mt 4, 13|Mc 2, 1-12|Jn 6, 24-59"],
+["samarie","l","Samarie, Samaritains","Samarie|Samaritaine|Samaritains|Samaritain","","","Ancienne capitale du royaume du Nord, puis région entre la Judée et la Galilée. Juifs et Samaritains se méprisaient : d'où la force de la parabole du bon Samaritain et de la rencontre de Jésus avec la Samaritaine.","1R 16, 24|Lc 10, 25-37|Jn 4, 1-42"],
+["jourdain","l","Jourdain","Jourdain","","","Fleuve qui descend jusqu'à la mer Morte. Le peuple le traverse avec Josué pour entrer en Terre promise ; Jésus y est baptisé par Jean.","Jos 3|2R 5, 14|Mt 3, 13-17"],
+["sinai","l","Sinaï (Horeb)","Sinaï|Horeb","","","La montagne de Dieu, aussi appelée Horeb : Moïse y voit le buisson ardent et y reçoit la Loi ; Élie y rencontre Dieu.","Ex 3, 1-6|Ex 19, 16-25|1R 19, 8-13"],
+["babylone","l","Babylone","Babylone","","","Capitale de l'empire chaldéen, où le peuple est déporté après 587 av. J.-C. Dans l'Apocalypse, Babylone désigne la puissance du mal opposée à Dieu.","Ps 137|Jr 29, 1-14|Ap 18"],
+["egypte","l","Égypte","Égypte","","","Terre où Joseph accueille Jacob et ses fils, puis lieu d'esclavage d'où Dieu libère son peuple par Moïse. La Sainte Famille s'y réfugie pour fuir Hérode.","Gn 46, 1-7|Ex 1, 8-14|Mt 2, 13-15"],
+["golgotha","l","Golgotha (Calvaire)","Golgotha|Calvaire","","","Le « lieu du Crâne » (Calvaire en latin), colline alors hors des murs de Jérusalem, où Jésus fut crucifié.","Mt 27, 33|Lc 23, 33|Jn 19, 17"],
+["yahweh","t","Yahweh","Yahweh","","","Le nom propre de Dieu, révélé à Moïse au buisson ardent, écrit avec les quatre lettres hébraïques YHWH. Par respect, les Juifs ne le prononcent pas et disent « Adonaï », « le Seigneur ». La Bible Crampon l'écrit Yahweh ; dans la liturgie, l'Église demande depuis 2008 de dire « le Seigneur ».","Ex 3, 13-15|Ex 6, 2-3"],
+["alliance","t","Alliance","alliance","","i","Le lien que Dieu établit librement avec les hommes : avec Noé, avec Abraham, puis au Sinaï avec Moïse. Les prophètes annoncent une Alliance nouvelle, que le Christ scelle dans son sang à la Cène.","Gn 9, 8-17|Gn 15, 18|Ex 24, 3-8|Jr 31, 31-34|Lc 22, 20"],
+["arche","t","Arche","arche d’alliance|arche d'alliance|arche","","i","Deux objets portent ce nom. L'arche de Noé, le grand bateau qui sauve du déluge. Et l'arche d'Alliance, coffre de bois recouvert d'or qui contenait les tables de la Loi, signe de la présence de Dieu au milieu de son peuple. Les litanies invoquent Marie comme « Arche d'alliance ».","Gn 6, 14-22|Ex 25, 10-22|2S 6, 1-15|Ap 11, 19"],
+["paque","t","Pâque","Pâque","","","Fête juive de la libération d'Égypte : chaque famille immole un agneau dont le sang protège les maisons. Jésus meurt au moment de la Pâque ; il est « notre Pâque », l'Agneau véritable. La fête chrétienne de Pâques célèbre sa Résurrection.","Ex 12, 1-14|Lc 22, 7-20|1Co 5, 7-8"],
+["azymes","t","Azymes","Azymes|azymes","","","Pains sans levain, mangés pendant les sept jours de fête qui suivent la Pâque, en souvenir du départ précipité d'Égypte.","Ex 12, 15-20|1Co 5, 7-8"],
+["pentecote","t","Pentecôte","Pentecôte","","","Fête juive des moissons, cinquante jours après la Pâque, rattachée plus tard au don de la Loi. Ce jour-là, l'Esprit Saint descend sur les apôtres : c'est la naissance de l'Église.","Lv 23, 15-21|Ac 2, 1-41"],
+["sabbat","t","Sabbat","sabbat","","i","Le septième jour, jour de repos consacré à Dieu en mémoire de la Création et de la libération d'Égypte. Jésus se dit « maître du sabbat ». Les chrétiens célèbrent le dimanche, jour de la Résurrection.","Gn 2, 2-3|Ex 20, 8-11|Dt 5, 12-15|Mc 2, 23-28"],
+["pharisiens","t","Pharisiens","Pharisiens|Pharisien","","i","Mouvement religieux juif très attaché à la Loi et aux traditions, influent dans les synagogues. Jésus dénonce l'hypocrisie de certains, mais plusieurs pharisiens sont proches de lui, comme Nicodème ; saint Paul était pharisien.","Mt 23, 1-12|Lc 18, 9-14|Jn 3, 1-2|Ph 3, 5"],
+["sadduceens","t","Sadducéens","Sadducéens","","i","Parti de l'aristocratie des prêtres du Temple. Ils n'admettaient pas la résurrection des morts.","Mc 12, 18-27|Ac 23, 6-8"],
+["scribes","t","Scribes","Scribes|scribes","","","Spécialistes de l'Écriture, appelés aussi docteurs de la Loi : ils l'enseignent et l'interprètent.","Esd 7, 6|Mc 12, 28-34|Mt 23, 1-7"],
+["publicains","t","Publicains","publicains|publicain","","i","Juifs chargés de percevoir les taxes pour Rome, méprisés comme collaborateurs et pécheurs. Jésus mange avec eux et appelle l'un d'eux, Matthieu, parmi les Douze.","Mt 9, 9-13|Lc 18, 9-14|Lc 19, 1-10"],
+["sanhedrin","t","Sanhédrin","Sanhédrin","","i","Le grand conseil juif de Jérusalem, présidé par le grand prêtre. Il condamne Jésus, puis fait comparaître les apôtres.","Mc 14, 53-65|Ac 5, 17-42"],
+["temple","t","Temple","temple","","i","La maison de Dieu à Jérusalem : bâti par Salomon, détruit en 587 av. J.-C., reconstruit au retour d'exil puis agrandi par Hérode, il est détruit par les Romains en 70. Jésus parle de son corps comme du vrai Temple.","1R 8, 1-13|Esd 6, 13-18|Jn 2, 13-22|1Co 3, 16-17"],
+["tabernacle","t","Tabernacle","tabernacle","","i","La tente sacrée du désert, où reposait l'arche d'Alliance : le lieu de la présence de Dieu. Le mot désigne aujourd'hui le lieu où l'Eucharistie est conservée dans les églises.","Ex 26|Ex 40, 34-38|He 9, 1-12"],
+["holocauste","t","Holocauste","holocauste|holocaustes","","i","Sacrifice où la victime est entièrement brûlée sur l'autel, en signe d'offrande totale à Dieu.","Lv 1|Gn 22, 1-14|He 10, 5-10"],
+["propitiatoire","t","Propitiatoire","propitiatoire","","i","Plaque d'or posée sur l'arche d'Alliance, entre deux chérubins, aspergée de sang au jour du Grand Pardon. Saint Paul applique ce mot au Christ.","Ex 25, 17-22|Lv 16, 14-15|Rm 3, 25"],
+["levites","t","Lévites","lévites|lévite","","i","Membres de la tribu de Lévi, consacrés au service du sanctuaire. Parmi eux, les descendants d'Aaron sont prêtres.","Nb 3, 5-13|Lc 10, 30-37"],
+["circoncision","t","Circoncision","circoncision","","i","Signe de l'Alliance avec Abraham, pratiqué au huitième jour sur les garçons. Les apôtres, réunis à Jérusalem, décident de ne pas l'imposer aux païens qui deviennent chrétiens ; Paul parle de la circoncision du cœur.","Gn 17, 9-14|Lc 2, 21|Ac 15, 1-29|Rm 2, 28-29"],
+["manne","t","Manne","manne","","i","Nourriture donnée par Dieu chaque matin au peuple dans le désert. Jésus s'y réfère pour se présenter comme le vrai pain descendu du ciel.","Ex 16|Jn 6, 31-35"],
+["messie","t","Messie, Christ","Messie","","","« Messie » (hébreu) et « Christ » (grec) signifient « celui qui a reçu l'onction ». Israël attendait un descendant de David oint par Dieu pour sauver son peuple ; les chrétiens reconnaissent en Jésus le Christ.","2S 7, 12-16|Is 11, 1-5|Mt 16, 13-17|Jn 1, 41"],
+["fils-homme","t","Fils de l'homme","Fils de l’homme|Fils de l'homme","","","Le titre par lequel Jésus se désigne le plus souvent. Chez Ézéchiel, il signifie simplement « homme » ; dans la vision de Daniel, c'est une figure céleste qui reçoit de Dieu une royauté éternelle.","Ez 2, 1|Dn 7, 13-14|Mc 8, 31|Mc 14, 61-62"],
+["royaume","t","Royaume de Dieu","royaume des cieux|royaume de Dieu","","i","Le règne de Dieu que Jésus annonce comme tout proche : déjà présent en sa personne, il grandit comme une graine et s'accomplira à la fin des temps. Matthieu dit « royaume des cieux », par respect pour le nom de Dieu.","Mc 1, 14-15|Mt 13, 31-33|Lc 17, 20-21"],
+["emmanuel","t","Emmanuel","Emmanuel","","","« Dieu avec nous » : le nom de l'enfant annoncé par Isaïe, que saint Matthieu applique à Jésus.","Is 7, 14|Mt 1, 22-23"],
+["hosanna","t","Hosanna","Hosanna","","i","Acclamation hébraïque, « Sauve, de grâce ! », devenue un cri de louange. La foule la lance lors de l'entrée de Jésus à Jérusalem ; nous la chantons au Sanctus.","Ps 118, 25-26|Mt 21, 9"],
+["alleluia","t","Alléluia","Alléluia|Alleluia","","i","« Louez Yah », c'est-à-dire « Louez le Seigneur ». Le chant de joie des psaumes et de l'Apocalypse ; l'Église le tait pendant le Carême et le reprend à la veillée pascale.","Ps 150|Ap 19, 1-7"],
+["gentils","t","Gentils (nations)","Gentils","","","Les nations païennes, c'est-à-dire les peuples non juifs. Saint Paul se dit l'apôtre des Gentils.","Rm 11, 13|Ac 13, 46-48|Ga 2, 7-9"],
+["parabole","t","Parabole","paraboles|parabole","","i","Petit récit tiré de la vie quotidienne, par lequel Jésus fait entrer dans le mystère du Royaume : le semeur, le bon Samaritain, le fils prodigue…","Mt 13, 1-23|Lc 15, 11-32"],
+["apotres","t","Apôtres","apôtres|apôtre","","i","« Envoyés » : les Douze choisis par Jésus pour être avec lui et annoncer l'Évangile ; Paul et Barnabé reçoivent aussi ce titre. Les évêques sont leurs successeurs.","Mc 3, 13-19|Ac 1, 12-26"],
+["prophete","t","Prophète","prophètes|prophète","","i","Celui qui parle au nom de Dieu : il rappelle l'Alliance, dénonce l'injustice et annonce l'espérance. Jésus est reconnu comme le prophète annoncé par Moïse.","Dt 18, 15-18|Am 7, 14-15|Jr 1, 4-10"],
+["jubile","t","Jubilé","jubilé","","i","Tous les cinquante ans, une année de libération : remise des dettes, retour de chacun sur sa terre. Jésus reprend ce thème à Nazareth ; l'Église en a fait ses années saintes.","Lv 25, 8-17|Lc 4, 18-19"],
+["ephod","t","Éphod","éphod","","i","Vêtement liturgique du grand prêtre, sorte de tablier de lin brodé d'or, qui portait le pectoral orné des noms des douze tribus.","Ex 28, 4-14"],
+["pharaon","t","Pharaon","Pharaon","","","Titre des rois d'Égypte, et non un nom propre. Le pharaon de l'Exode refuse de laisser partir le peuple jusqu'aux dix plaies.","Gn 41|Ex 5, 1-2|Ex 12, 29-32"],
+["israel","t","Israël","Israël","","","Nom donné par Dieu à Jacob, puis à son peuple, les douze tribus issues de ses fils. C'est aussi le nom du royaume du Nord après la division de 931 av. J.-C.","Gn 32, 29|Ex 19, 3-6|1R 12, 16-20"],
+["juda","t","Juda","Juda","","","Quatrième fils de Jacob, dont la tribu donne David et le Messie. Après la division, nom du royaume du Sud autour de Jérusalem ; le mot « Juif » vient de là.","Gn 49, 8-12|1R 12, 20|He 7, 14"]
+].map(([id,k,t,f,s,i,d,r])=>({id,k,t,f:f.split("|"),s,i:!!i,d,r:r.split("|")}));
+
+const escRe=x=>x.replace(/[.*+?^${}()|[\]\\]/g,"\\$&").replace(/[’']/g,"[’']");
+const GRE={};
+function glRe(sc){
+  if(GRE[sc])return GRE[sc];
+  const forms=[];GL.filter(g=>!g.s||g.s==sc).forEach(g=>g.f.forEach(f=>forms.push([f,g])));
+  forms.sort((x,y)=>y[0].length-x[0].length);
+  const map=new Map();forms.forEach(([f,g])=>{const k=f.toLowerCase().replace(/’/g,"'");if(!map.has(k))map.set(k,[])
+    ;map.get(k).push([f,g])});
+  return GRE[sc]={re:new RegExp("(?<![\\p{L}\\-])("+forms.map(x=>escRe(x[0])).join("|")+")(?![\\p{L}\\-])","giu"),map};
+}
+// texte brut -> HTML échappé, avec le premier passage de chaque mot du dictionnaire souligné
+function glossify(t,seen,sc){
+  const {re,map}=glRe(sc);let out="",last=0;re.lastIndex=0;let m;
+  while((m=re.exec(t))){
+    const w=m[0],cands=map.get(w.toLowerCase().replace(/’/g,"'"))||[];
+    const hit=cands.find(([f,g])=>g.i||f.replace(/’/g,"'")==w.replace(/’/g,"'"));
+    if(!hit||seen.has(hit[1].id))continue;
+    seen.add(hit[1].id);out+=esc(t.slice(last,m.index))+`<span class="gl" data-g="${hit[1].id}">${esc(w)}</span>`;last=m.index+w.length;
+  }
+  return out+esc(t.slice(last));
+}
+const unesc=x=>x.replace(/&lt;/g,"<").replace(/&gt;/g,">").replace(/&quot;/g,'"').replace(/&#39;/g,"'").replace(/&nbsp;/g,"\u00a0").replace(/&amp;/g,"&");
+function glossHtml(h,sc){const seen=new Set();return h.split(/(<[^>]+>)/).map(x=>x.startsWith("<")?x:glossify(unesc(x),seen,sc)).join("")}
+function openGloss(id){
+  const g=GL.find(x=>x.id==id);if(!g)return;
+  $("dlgc").innerHTML=`<button class="x" id="dx" aria-label="Fermer">×</button><div class="kind">${{p:"Personnage",l:"Lieu",t:"Mot de la Bible"}[g.k]}</div><h2 style="margin-top:6px">${esc(g.t)}</h2><p style="font-size:17.5px">${esc(g.d)}</p><h3 class="muted">Passages principaux</h3><ul class="xl">${g.r.map(r=>`<li><button class="xr" data-r="${esc(r)}">${esc(refLabel(r))}</button><span data-p="${esc(r)}"></span></li>`).join("")}</ul>`;
+  openDlg();$("dx").onclick=closeDlg;$("dlg").scrollTop=0;
+  $("dlgc").querySelectorAll("span[data-p]").forEach(sp=>previewRef(sp.dataset.p).then(t=>{sp.textContent=t}).catch(()=>{}));
+}
+
+/* ---------- références bibliques ---------- */
+const BNAME={};
+{const add=(k,a)=>{BNAME[norm(k).replace(/[\s.’'-]/g,"")]=a};
+ BOOKS.forEach(b=>{add(b.a,b.a);add(b.n.replace(/\s*\(.*\)/,""),b.a);const p=b.n.match(/\((.*)\)/);if(p)add(p[1],b.a)});
+ [["Psaume","Ps"],["Psaumes","Ps"],["Actes","Ac"],["Cantique","Ct"],["Sir","Si"],["Eccl","Qo"],["Apoc","Ap"],["1 Maccabées","1M"],["2 Maccabées","2M"],["Jos","Jos"],["Jean","Jn"],["Luc","Lc"],["Marc","Mc"],["Matthieu","Mt"]].forEach(([k,a])=>add(k,a))}
+const psG2H=n=>n<=9?n:n<=112?n+1:n==113?114:n<=115?116:n<=145?n+1:n<=147?147:n;
+function verses(spec){
+  if(!spec)return[];
+  const toEnd=/–/.test(spec);spec=spec.split("–")[0];const out=[];
+  spec.split(/[.,;]/).forEach(tok=>{const m=tok.replace(/[a-z]/g,"").match(/(\d+)\s*(?:-\s*(\d+))?/);if(!m)return;const x=+m[1],y=m[2]?+m[2]:x;for(let v=x;v<=Math.min(y,x+200);v++)out.push(v)});
+  if(toEnd&&out.length){const f=out[out.length-1];for(let v=f+1;v<f+200;v++)out.push(v)}
+  return out;
+}
+function parseRef(s){
+  s=String(s).replace(/\u00a0/g," ").replace(/^\s*cf\.?\s*/i,"").trim();
+  let m=s.match(/^(\d+)(?:\s*\((\d+)\))?(?:\s*-\s*\d+)?\s*(?:,\s*(.*))?$/);
+  if(m)return{a:"Ps",c:m[2]?+m[2]:psG2H(+m[1]),vs:verses(m[3])};
+  m=s.match(/^((?:[1-3]\s*)?[A-Za-zÀ-ÿ’'.\s]+?)\s*(\d+)(?:\s*\((\d+)\))?(?:\s*-\s*\d+(?!\s*,))?\s*(?:,\s*(.*))?$/);
+  if(!m)return null;
+  const a=BNAME[norm(m[1]).replace(/[\s.’'-]/g,"")];if(!a)return null;
+  return{a,c:a=="Ps"&&m[3]?+m[3]:+m[2],vs:verses(m[4])};
+}
+const refLabel=r=>{const p=parseRef(r);if(!p)return r;const b=BOOKS.find(x=>x.a==p.a);return r.replace(/^\s*(?:[1-3]\s*)?[A-Za-zÀ-ÿ]+\.?/,b.n)};
+async function previewRef(r){const p=parseRef(r);if(!p)return"";const ch=(await getBook(p.a))[p.c-1]||[];const v=p.vs.length?ch.find(x=>x[0]==p.vs[0]):ch[0];if(!v)return"";return v[1].length>140?v[1].slice(0,137)+"…":v[1]}
+function navRef(a,c,vs){
+  const R=$("reader");
+  if(!R.hidden&&cur){const prev={a:cur.a,c:cur.c,y:R.querySelector(".rbody").scrollTop};pushLayer(()=>openReader(prev.a,prev.c,null,prev.y))}
+  openReader(a,c,vs);
+}
+function openRef(r){
+  const p=parseRef(r);
+  if(!p||!BOOKS.find(b=>b.a==p.a)){toast("Référence non reconnue : "+r);return}
+  if($("dlg").open)dlgToReader();
+  navRef(p.a,p.c,p.vs);
+}
+// rend cliquables les références écrites en toutes lettres dans un texte (HTML déjà échappé)
+let LRE=null;
+function linkRefs(h){
+  if(!LRE){const names=[...new Set([...BOOKS.map(b=>b.n.replace(/\s*\(.*\)/,"")),"Psaume","Actes"])].sort((x,y)=>y.length-x.length).map(x=>x.replace(/[.*+?^${}()|[\]\\]/g,"\\$&"));
+    const abbr=BOOKS.map(b=>b.a.replace(/^(\d)/,"$1\\s?")).sort((x,y)=>y.length-x.length);
+    LRE=new RegExp(`(?<![\\p{L}])(?:(?:${names.join("|")})\\s+\\d+(?:\\s*\\(\\d+\\))?(?:\\s*-\\s*\\d+(?!\\s*,))?(?:\\s*,\\s*\\d+[ab]?(?:\\s*-\\s*\\d+[ab]?)?(?:\\s*[.]\\s*\\d+[ab]?(?:-\\d+)?)*)?|(?:${abbr.join("|")})\\s+\\d+\\s*,\\s*\\d+(?:\\s*-\\s*\\d+)?)`,"gu")}
+  return h.split(/(<[^>]+>)/).map(x=>x.startsWith("<")?x:x.replace(LRE,r=>parseRef(unesc(r))?`<button class="xr" data-r="${r}">${r}</button>`:r)).join("");
+}
+document.addEventListener("click",e=>{
+  const x=e.target.closest(".xr");if(x){e.preventDefault();e.stopPropagation();openRef(unesc(x.dataset.r));return}
+  const g=e.target.closest(".gl");if(g){e.preventDefault();e.stopPropagation();openGloss(g.dataset.g)}
+},true);
+
+/* ---------- versets : surlignage, favoris, notes, renvois ---------- */
+let marks=store.get("marks",{});
+const mk=(a,c,v)=>a+" "+c+":"+v;
+const vcls=(a,c,v)=>{const m=marks[mk(a,c,v)];return m&&m.h?" h-"+m.h:""};
+const vicons=(a,c,v)=>{const m=marks[mk(a,c,v)];return m?(m.f?'<span class="fv">★</span>':"")+(m.n?'<span class="nt">✎</span>':""):""};
+const vref=(a,c,v)=>BOOKS.find(b=>b.a==a).n+" "+c+", "+v;
+function saveMark(k,patch){const m=Object.assign({},marks[k],patch);if(!m.h&&!m.f&&!m.n)delete marks[k];else{m.t=Date.now();marks[k]=m}store.set("marks",marks)}
+function refreshVerse(a,c,v){if(!cur||cur.a!=a||cur.c!=c)return;const el=$("v"+v);if(!el)return;el.className="vs"+vcls(a,c,v);el.querySelectorAll(".fv,.nt").forEach(x=>x.remove());el.insertAdjacentHTML("beforeend",vicons(a,c,v).replace(/ $/,""))}
+const xcache={};
+const getX=a=>xcache[a]||(xcache[a]=fetch("xref/"+a+".json").then(r=>r.ok?r.json():{}).catch(()=>{delete xcache[a];return{}}));
+async function openVerse(a,c,v){
+  const ch=(await getBook(a))[c-1]||[],t=(ch.find(x=>x[0]==v)||[])[1]||"",k=mk(a,c,v),m=marks[k]||{},ref=vref(a,c,v);
+  document.querySelectorAll(".vs.sel").forEach(x=>x.classList.remove("sel"));$("v"+v)?.classList.add("sel");
+  $("dlgc").innerHTML=`<button class="x" id="dx" aria-label="Fermer">×</button><div class="kind">Bible Crampon</div><h2 style="margin-top:6px">${esc(ref)}</h2><p class="rd" style="margin:0">${glossify(t,new Set(),BOOKS.find(b=>b.a==a).nt?"nt":"ot")}</p>
+  <div class="sw" role="group" aria-label="Surligner">${[["j","#f2d15a","Jaune"],["v","#7cc68a","Vert"],["b","#7fb2e6","Bleu"],["r","#ee9bb8","Rose"]].map(([h,col,l])=>`<button data-h="${h}" aria-label="Surligner en ${l}" class="${m.h==h?"on":""}" style="background:${col}"></button>`).join("")}<button class="x0" data-h="">Effacer</button></div>
+  <div class="acts" style="margin-top:0"><button class="btn ghost" id="vfav">${m.f?"★ Retirer des favoris":"☆ Ajouter aux favoris"}</button><button class="btn ghost" id="vcp">Copier</button><button class="btn ghost" id="vsh">Partager</button></div>
+  <h3 class="muted" style="margin-top:22px">Ma note</h3><textarea id="vnote" placeholder="Une pensée, une prière, une résolution…">${esc(m.n||"")}</textarea>
+  <div class="acts" style="margin-top:8px"><button class="btn ghost" id="vns">Enregistrer la note</button></div>
+  <h3 class="muted" style="margin-top:22px">Renvois</h3><ul class="xl" id="vxr"><li class="muted">Chargement…</li></ul>`;
+  openDlg();$("dx").onclick=closeDlg;$("dlg").scrollTop=0;
+  const txt=`« ${t} »\n— ${ref} (Bible Crampon)`;
+  $("dlgc").querySelector(".sw").onclick=e=>{const b=e.target.closest("button");if(!b)return;saveMark(k,{h:b.dataset.h||undefined});refreshVerse(a,c,v);$("dlgc").querySelectorAll(".sw button").forEach(x=>x.classList.toggle("on",!!b.dataset.h&&x==b))};
+  $("vfav").onclick=()=>{const f=!(marks[k]||{}).f;saveMark(k,{f:f||undefined});refreshVerse(a,c,v);$("vfav").textContent=f?"★ Retirer des favoris":"☆ Ajouter aux favoris";toast(f?"Ajouté à vos passages":"Retiré des favoris")};
+  $("vcp").onclick=()=>{navigator.clipboard?.writeText(txt).then(()=>toast("Verset copié")).catch(()=>{})};
+  $("vsh").onclick=()=>share(txt);
+  $("vns").onclick=()=>{saveMark(k,{n:$("vnote").value.trim()||undefined});refreshVerse(a,c,v);toast("Note enregistrée")};
+  const X=(await getX(a))[c+":"+v];
+  const ul=$("vxr");if(!ul)return;
+  if(!X){ul.innerHTML=`<li class="muted">${BOOKS.find(b=>b.a==a).dc?"Pas de renvois pour les livres deutérocanoniques dans cette base.":"Pas de renvoi pour ce verset."}</li>`;return}
+  const items=X.split(";").map(x=>{const q=x.match(/^(\S+) (\d+):(\d+)(?:-(\d+))?$/);return q?`${q[1]} ${q[2]}, ${q[3]}${q[4]?"-"+q[4]:""}`:null}).filter(Boolean);
+  ul.innerHTML=items.map(r=>`<li><button class="xr" data-r="${esc(r)}">${esc(refLabel(r))}</button><span data-p="${esc(r)}"></span></li>`).join("");
+  ul.querySelectorAll("span[data-p]").forEach(sp=>previewRef(sp.dataset.p).then(t=>{sp.textContent=t}).catch(()=>{}));
+}
+$("dlg").addEventListener("close",()=>document.querySelectorAll(".vs.sel").forEach(x=>x.classList.remove("sel")));
+function openMine(){
+  const ks=Object.keys(marks).sort((x,y)=>(marks[y].t||0)-(marks[x].t||0));
+  const lab=k=>{const q=k.match(/^(\S+) (\d+):(\d+)$/);return q?[q[1],+q[2],+q[3]]:null};
+  $("dlgc").innerHTML=`<button class="x" id="dx" aria-label="Fermer">×</button><h2>Mes passages</h2>`+(ks.length?`<p class="muted small">${ks.length} verset${ks.length>1?"s":""} surligné${ks.length>1?"s":""}, en favori ou annoté${ks.length>1?"s":""}.</p><ul class="xl">${ks.map(k=>{const[a,c,v]=lab(k),m=marks[k];return`<li><button class="xr" data-r="${esc(a+" "+c+", "+v)}">${m.f?"★ ":""}${esc(vref(a,c,v))}</button><span data-k="${esc(k)}"></span>${m.n?`<span style="color:var(--ink)">✎ ${esc(m.n)}</span>`:""}</li>`}).join("")}</ul>`:`<p class="muted">Aucun passage pour l'instant. Dans la Bible, touchez un verset pour le surligner, l'ajouter aux favoris ou écrire une note.</p>`);
+  openDlg();$("dx").onclick=closeDlg;
+  $("dlgc").querySelectorAll("span[data-k]").forEach(sp=>{const[a,c,v]=lab(sp.dataset.k);previewRef(a+" "+c+", "+v).then(t=>sp.textContent=t).catch(()=>{})});
+}
+$("bmine").onclick=openMine;
+let gfil="tout",gq="";
+function renderDico(){
+  $("gf").innerHTML=[["tout","Tout"],["p","Personnages"],["l","Lieux"],["t","Mots"]].map(([k,t])=>`<button data-k="${k}" class="${k==gfil?"on":""}">${t}</button>`).join("");
+  const q=norm(gq.trim());
+  $("glist").innerHTML=GL.filter(g=>(gfil=="tout"||g.k==gfil)&&(!q||norm(g.t+" "+g.d).includes(q))).sort((x,y)=>x.t.localeCompare(y.t,"fr")).map(g=>`<button data-g="${g.id}">${esc(g.t)}<span>${{p:"Personnage",l:"Lieu",t:"Mot"}[g.k]}</span></button>`).join("")||'<p class="muted">Aucune fiche ne correspond.</p>';
+}
+$("gf").onclick=e=>{const b=e.target.closest("button");if(!b)return;gfil=b.dataset.k;renderDico()};
+$("gq").oninput=e=>{gq=e.target.value;renderDico()};
+$("glist").onclick=e=>{const b=e.target.closest("button[data-g]");if(b)openGloss(b.dataset.g)};
 
 /* ---------- couches (retour Android) ---------- */
 const layers=[];
@@ -1245,18 +1523,21 @@ function showReader(title,sub,html,foot){
   R.querySelector(".rbody").scrollTop=0;
 }
 $("rdx").onclick=backOrClose;
-async function openReader(a,c,hl){
-  const b=BOOKS.find(x=>x.a==a);cur={a,c};
+async function openReader(a,c,hl,y){
+  const b=BOOKS.find(x=>x.a==a);if(!b)return;c=Math.max(1,Math.min(b.c,c));cur={a,c};
   showReader(b.n+" "+c,"Bible Crampon","<p class='muted'>Chargement…</p>");
   let ch;try{ch=(await getBook(a))[c-1]}catch(e){$("rdc").innerHTML=`<div class="offline">Ce livre n'est pas encore disponible hors connexion. Reconnectez-vous une fois pour le télécharger.</div>`;return}
   if(!cur||cur.a!=a||cur.c!=c)return;
+  const H=new Set([].concat(hl||[]).filter(Boolean)),seen=new Set(),sc=b.nt?"nt":"ot";
   const isRead=(read[a]||[]).includes(c);
-  $("rdc").innerHTML=`<h2>${esc(b.n)} ${c}</h2>`+ch.map(([n,t])=>`<span id="v${n}"${n==hl?' class="hl"':""}><sup>${n}</sup>${n==hl?"<mark>"+esc(t)+"</mark>":esc(t)} </span>`).join("");
+  $("rdc").innerHTML=`<h2>${esc(b.n)} ${c}</h2>`+ch.map(([n,t])=>`<span class="vs${vcls(a,c,n)}" id="v${n}" data-v="${n}"><sup>${n}</sup>${H.has(n)?"<mark>"+glossify(t,seen,sc)+"</mark>":glossify(t,seen,sc)}${vicons(a,c,n)} </span>`).join("");
   $("rdf").innerHTML=`<button id="rpv" ${c==1?"disabled":""}>‹ Chapitre ${c-1||""}</button>`+(c<b.c?`<button id="rnx" class="go">${isRead?"Chapitre suivant ›":"Lu ✓ · chapitre suivant ›"}</button>`:`<button id="rnx" class="go">${isRead?"Fin du livre":"Marquer comme lu ✓"}</button>`);
   $("rpv").onclick=()=>openReader(a,c-1);
   $("rnx").onclick=()=>{const s=new Set(read[a]||[]);s.add(c);read[a]=[...s];store.set("read",read);renderBible();if(c<b.c)openReader(a,c+1);else backOrClose()};
-  if(hl){const el=$("v"+hl);if(el)el.scrollIntoView({block:"center"})}
+  const body=$("reader").querySelector(".rbody");
+  if(H.size){const el=$("v"+Math.min(...H));if(el)el.scrollIntoView({block:"center"})}else if(y)body.scrollTop=y;
 }
+$("rdc").addEventListener("click",e=>{const v=e.target.closest(".vs");if(v&&cur)openVerse(cur.a,cur.c,+v.dataset.v)});
 async function fullSearch(q){
   q=(q||"").trim();if(q.length<3){$("bq").focus();$("bq").placeholder="Tapez au moins 3 lettres, puis touchez Rechercher";return}
   const box=$("bres");box.hidden=false;$("bresh").textContent="Recherche…";$("bresl").innerHTML="";
@@ -1299,12 +1580,14 @@ function drawReadings(){
   const L=ms[rd.m].lectures||[];
   $("ltabs").innerHTML=L.map((l,i)=>`<button data-i="${i}" class="${i==rd.l?"on":""}">${esc(LT[l.type]||l.type)}</button>`).join("");
   const l=L[rd.l]||L[0];if(!l)return;
-  let h=`<h4>${esc(LT[l.type]||l.type)}</h4><div class="ref">${esc(l.ref||"")}</div>`;
+  const lref=l.type=="psaume"&&l.ref&&/^\d/.test(l.ref)?"Ps "+l.ref:(l.ref||"");
+  const lp=parseRef(lref),lsc=lp&&BOOKS.find(b=>b.a==lp.a)?.nt?"nt":"ot";
+  let h=`<h4>${esc(LT[l.type]||l.type)}</h4><div class="ref">${lp?`<button class="xr" data-r="${esc(lref)}">${esc(l.ref)} · lire dans la Bible ›</button>`:esc(l.ref||"")}</div>`;
   if(l.intro_lue)h+=`<p class="tt">${esc(l.intro_lue)}</p>`;
   if(l.titre)h+=`<p class="tt">« ${esc(l.titre.replace(/^«\s*|\s*»$/g,""))} »</p>`;
   if(l.refrain_psalmique)h+=`<div class="rf">${clean(l.refrain_psalmique)}</div>`;
   if(l.verset_evangile)h+=`<div><b>Acclamation.</b> ${clean(l.verset_evangile)}</div><div class="ref">${esc(l.ref_verset||"")}</div>`;
-  h+=clean(l.contenu);
+  h+=glossHtml(clean(l.contenu),lsc);
   if(l.type=="evangile")h+=`<p class="tt">— Acclamons la Parole de Dieu.</p>`;
   $("ltext").innerHTML=h;
 }
@@ -1327,7 +1610,7 @@ async function openOffice(o){
     const lab=OL[key]??key.replace(/_/g," ");
     if(typeof val=="string"){h+=(lab?`<h4>${esc(lab)}</h4>`:"")+clean(val);continue}
     const items=Array.isArray(val)?val:[val];
-    for(const it of items){h+=`<h4>${esc(lab)}${it.titre?" · "+esc(it.titre):""}</h4>`+(it.reference?`<div class="ref">${esc(it.reference)}</div>`:"")+clean(it.texte||"")+(it.auteur?`<div class="ref">${esc(it.auteur)}${it.editeur?" · "+esc(it.editeur):""}</div>`:"")}
+    for(const it of items){h+=`<h4>${esc(lab)}${it.titre?" · "+esc(it.titre):""}</h4>`+(it.reference?`<div class="ref">${parseRef(it.reference)?`<button class="xr" data-r="${esc(it.reference)}">${esc(it.reference)} ›</button>`:esc(it.reference)}</div>`:"")+clean(it.texte||"")+(it.auteur?`<div class="ref">${esc(it.auteur)}${it.editeur?" · "+esc(it.editeur):""}</div>`:"")}
   }
   $("rdc").innerHTML=h||'<div class="offline">Office indisponible pour ce jour.</div>';
 }
@@ -1350,7 +1633,7 @@ function start(s){
   if(s.ros&&MYS[s.ros.set])ros=s.ros;
   if(s.bfil)bfil=s.bfil;if(s.hfil)hfil=s.hfil;
   if(s.qz&&Array.isArray(s.qz.order))qz=s.qz;else newQuiz();
-  renderJour();renderPrieres();renderRos();renderBible();renderHist();renderQuiz();route();snap();
+  renderJour();renderPrieres();renderRos();renderBible();renderHist();renderDico();renderQuiz();route();snap();
 }
 addEventListener("claude:export",e=>e.detail.setRows("#blist",BOOKS.map(b=>({"Livre":b.n,"Abréviation":b.a,"Chapitres":b.c,"Groupe":b.g,"Résumé":b.s,"Chapitres lus":(read[b.a]||[]).length}))));
 window.claude?.hot?.ready?window.claude.hot.ready(start):start(window.claude?.hot?.data??{});
