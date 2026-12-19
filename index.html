@@ -171,6 +171,10 @@ textarea{width:100%;min-height:90px;border-radius:12px;border:1px solid var(--li
 .glist button{text-align:start;border:1px solid var(--line);background:var(--bg);border-radius:12px;padding:10px 14px;min-height:44px;font-size:16px}
 .glist button span{display:block;font-size:13px;color:var(--mute)}
 .kind{font-size:14px;color:var(--gold)}
+.ln{cursor:pointer;border-radius:4px;transition:background .15s}
+.ln.h-j{background:color-mix(in srgb,#f2d15a 45%,transparent)}.ln.h-v{background:color-mix(in srgb,#7cc68a 40%,transparent)}.ln.h-b{background:color-mix(in srgb,#7fb2e6 40%,transparent)}.ln.h-r{background:color-mix(in srgb,#ee9bb8 42%,transparent)}
+.ln.sel{outline:2px solid var(--gold);outline-offset:1px}
+.lcard{background:var(--card);border-radius:16px;padding:18px;margin-top:22px}
 footer{font-size:13.5px;color:var(--mute);text-align:center;padding:24px 16px 8px}
 </style>
 </head>
@@ -1484,7 +1488,9 @@ $("dlg").addEventListener("close",()=>document.querySelectorAll(".vs.sel").forEa
 function openMine(){
   const ks=Object.keys(marks).sort((x,y)=>(marks[y].t||0)-(marks[x].t||0));
   const lab=k=>{const q=k.match(/^(\S+) (\d+):(\d+)$/);return q?[q[1],+q[2],+q[3]]:null};
-  $("dlgc").innerHTML=`<button class="x" id="dx" aria-label="Fermer">×</button><h2>Mes passages</h2>`+(ks.length?`<p class="muted small">${ks.length} verset${ks.length>1?"s":""} surligné${ks.length>1?"s":""}, en favori ou annoté${ks.length>1?"s":""}.</p><ul class="xl">${ks.map(k=>{const[a,c,v]=lab(k),m=marks[k];return`<li><button class="xr" data-r="${esc(a+" "+c+", "+v)}">${m.f?"★ ":""}${esc(vref(a,c,v))}</button><span data-k="${esc(k)}"></span>${m.n?`<span style="color:var(--ink)">✎ ${esc(m.n)}</span>`:""}</li>`}).join("")}</ul>`:`<p class="muted">Aucun passage pour l'instant. Dans la Bible, touchez un verset pour le surligner, l'ajouter aux favoris ou écrire une note.</p>`);
+  const rks=Object.keys(rmarks).sort((x,y)=>(rmarks[y].t||0)-(rmarks[x].t||0));
+  const lect=rks.length?`<div class="sec">Lectures de la messe</div><ul class="xl">${rks.map(k=>{const m=rmarks[k],nh=Object.keys(m.hl||{}).length;return`<li>${m.f?"★ ":""}<b>${esc(m.type)}</b> · ${parseRef(m.lref)?`<button class="xr" data-r="${esc(m.lref)}">${esc(m.ref)}</button>`:esc(m.ref)}<span>${esc(fdate(new Date(m.date+"T12:00")))}${m.titre?" · « "+esc(m.titre.replace(/^«\s*|\s*»$/g,""))+" »":""}${nh?` · ${nh} ligne${nh>1?"s":""} surlignée${nh>1?"s":""}`:""}</span>${m.n?`<span style="color:var(--ink)">✎ ${esc(m.n)}</span>`:""}</li>`}).join("")}</ul><div class="sec">Bible</div>`:"";
+  $("dlgc").innerHTML=`<button class="x" id="dx" aria-label="Fermer">×</button><h2>Mes passages</h2>`+lect+(ks.length?`<p class="muted small">${ks.length} verset${ks.length>1?"s":""} surligné${ks.length>1?"s":""}, en favori ou annoté${ks.length>1?"s":""}.</p><ul class="xl">${ks.map(k=>{const[a,c,v]=lab(k),m=marks[k];return`<li><button class="xr" data-r="${esc(a+" "+c+", "+v)}">${m.f?"★ ":""}${esc(vref(a,c,v))}</button><span data-k="${esc(k)}"></span>${m.n?`<span style="color:var(--ink)">✎ ${esc(m.n)}</span>`:""}</li>`}).join("")}</ul>`:`<p class="muted">${rks.length?"Aucun verset de la Bible pour l'instant.":"Aucun passage pour l'instant. Dans la Bible ou dans les lectures du jour, touchez un verset ou une ligne pour le surligner ; vous pouvez aussi ajouter des favoris et des notes."}</p>`);
   openDlg();$("dx").onclick=closeDlg;
   $("dlgc").querySelectorAll("span[data-k]").forEach(sp=>{const[a,c,v]=lab(sp.dataset.k);previewRef(a+" "+c+", "+v).then(t=>sp.textContent=t).catch(()=>{})});
 }
@@ -1587,9 +1593,52 @@ function drawReadings(){
   if(l.titre)h+=`<p class="tt">« ${esc(l.titre.replace(/^«\s*|\s*»$/g,""))} »</p>`;
   if(l.refrain_psalmique)h+=`<div class="rf">${clean(l.refrain_psalmique)}</div>`;
   if(l.verset_evangile)h+=`<div><b>Acclamation.</b> ${clean(l.verset_evangile)}</div><div class="ref">${esc(l.ref_verset||"")}</div>`;
-  h+=glossHtml(clean(l.contenu),lsc);
+  const rk=rd.date+"|"+(ms[rd.m].nom||"")+"|"+l.type+"|"+(l.ref||"");
+  let body=glossHtml(clean(l.contenu),lsc),li=0;
+  if(!/<p>/.test(body))body="<p>"+body+"</p>";
+  body=body.replace(/<p>([\s\S]*?)<\/p>/g,(_,inner)=>"<p>"+inner.split("<br>").map(seg=>seg.trim()?`<span class="ln${lnc(rk,li)}" data-i="${li++}">${seg}</span>`:seg).join("<br>")+"</p>");
+  h+=body;
   if(l.type=="evangile")h+=`<p class="tt">— Acclamons la Parole de Dieu.</p>`;
+  const rm=rmarks[rk]||{};
+  h+=`<div class="lcard"><p class="small muted" style="margin:0 0 10px">Touchez une ligne pour la surligner ou la partager.</p>
+  <div class="acts" style="margin-top:0"><button class="btn ghost" id="lfav">${rm.f?"★ Lecture favorite":"☆ Ajouter aux favoris"}</button><button class="btn ghost" id="lsh">Partager la lecture</button></div>
+  <h3 class="muted" style="margin-top:20px">Ma note sur cette lecture</h3><textarea id="lnote" placeholder="Ce qui me touche, ce que je retiens aujourd'hui…">${esc(rm.n||"")}</textarea>
+  <div class="acts" style="margin-top:8px"><button class="btn ghost" id="lns">Enregistrer la note</button></div>
+  ${lp?`<h3 class="muted" style="margin-top:20px">Renvois du passage</h3><ul class="xl" id="lxr"><li class="muted">Chargement…</li></ul>`:""}</div>`;
   $("ltext").innerHTML=h;
+  const info={date:rd.date,ref:l.ref||"",lref,type:LT[l.type]||l.type,titre:l.titre||""};
+  $("lfav").onclick=()=>{const f=!(rmarks[rk]||{}).f;saveRmark(rk,info,{f:f||undefined});$("lfav").textContent=f?"★ Lecture favorite":"☆ Ajouter aux favoris";toast(f?"Lecture ajoutée à vos passages":"Retirée des favoris")};
+  $("lns").onclick=()=>{saveRmark(rk,info,{n:$("lnote").value.trim()||undefined});toast("Note enregistrée")};
+  $("lsh").onclick=()=>{const t=[...$("ltext").querySelectorAll(".ln")].map(x=>x.textContent.trim()).join("\n");share(`${info.type} · ${info.ref}\n\n${t}\n\n(Textes liturgiques © AELF)`)};
+  $("ltext").querySelectorAll(".ln").forEach(x=>x.onclick=e=>{if(e.target.closest(".gl,.xr"))return;openLine(rk,info,+x.dataset.i,x.textContent.trim())});
+  if(lp)passageX(lp).then(items=>{const ul=$("lxr");if(!ul)return;
+    ul.innerHTML=items.length?items.map(r=>`<li><button class="xr" data-r="${esc(r)}">${esc(refLabel(r))}</button><span data-p="${esc(r)}"></span></li>`).join(""):`<li class="muted">${BOOKS.find(b=>b.a==lp.a).dc?"Pas de renvois pour les livres deutérocanoniques dans cette base.":"Pas de renvoi pour ce passage."}</li>`;
+    ul.querySelectorAll("span[data-p]").forEach(sp=>previewRef(sp.dataset.p).then(t=>{sp.textContent=t}).catch(()=>{}))});
+}
+/* ---------- lectures du jour interactives ---------- */
+let rmarks=store.get("rmarks",{});
+const lnc=(rk,i)=>{const h=((rmarks[rk]||{}).hl||{})[i];return h?" h-"+h:""};
+function saveRmark(rk,info,patch){const m=Object.assign({},rmarks[rk],info,patch);if(m.hl&&!Object.keys(m.hl).length)delete m.hl;if(!m.f&&!m.n&&!m.hl)delete rmarks[rk];else{m.t=Date.now();rmarks[rk]=m}store.set("rmarks",rmarks)}
+function openLine(rk,info,i,text){
+  const cur0=((rmarks[rk]||{}).hl||{})[i];
+  document.querySelectorAll(".ln.sel").forEach(x=>x.classList.remove("sel"));document.querySelector(`#ltext .ln[data-i="${i}"]`)?.classList.add("sel");
+  $("dlgc").innerHTML=`<button class="x" id="dx" aria-label="Fermer">×</button><div class="kind">${esc(info.type)} · ${esc(info.ref)}</div><p class="rd" style="margin:10px 0 0">${esc(text)}</p>
+  <div class="sw" role="group" aria-label="Surligner">${[["j","#f2d15a","Jaune"],["v","#7cc68a","Vert"],["b","#7fb2e6","Bleu"],["r","#ee9bb8","Rose"]].map(([h,col,l])=>`<button data-h="${h}" aria-label="Surligner en ${l}" class="${cur0==h?"on":""}" style="background:${col}"></button>`).join("")}<button class="x0" data-h="">Effacer</button></div>
+  <div class="acts" style="margin-top:0"><button class="btn ghost" id="lcp">Copier</button><button class="btn ghost" id="lsh2">Partager</button>${parseRef(info.lref)?`<button class="btn ghost xr" data-r="${esc(info.lref)}" style="color:inherit;text-decoration:none">Voir dans la Bible</button>`:""}</div>`;
+  openDlg();$("dx").onclick=closeDlg;
+  const txt=`« ${text} »\n— ${info.ref} (lecture du ${fdate(new Date(info.date+"T12:00")).toLowerCase()})`;
+  $("lcp").onclick=()=>{navigator.clipboard?.writeText(txt).then(()=>toast("Copié")).catch(()=>{})};
+  $("lsh2").onclick=()=>share(txt);
+  $("dlgc").querySelector(".sw").onclick=e=>{const b=e.target.closest("button");if(!b)return;const hl=Object.assign({},(rmarks[rk]||{}).hl);if(b.dataset.h)hl[i]=b.dataset.h;else delete hl[i];saveRmark(rk,info,{hl});
+    const el=document.querySelector(`#ltext .ln[data-i="${i}"]`);if(el)el.className="ln sel"+lnc(rk,i);$("dlgc").querySelectorAll(".sw button").forEach(x=>x.classList.toggle("on",!!b.dataset.h&&x==b))};
+}
+$("dlg").addEventListener("close",()=>document.querySelectorAll(".ln.sel").forEach(x=>x.classList.remove("sel")));
+// renvois d'un passage entier : les plus fréquents parmi ceux de ses versets
+async function passageX(p){
+  const X=await getX(p.a),cnt=new Map(),own=new Set(p.vs.map(v=>p.c+":"+v));
+  const vs=p.vs.length?p.vs:Object.keys(X).filter(k=>+k.split(":")[0]==p.c).map(k=>+k.split(":")[1]);
+  vs.forEach((v,ord)=>(X[p.c+":"+v]||"").split(";").filter(Boolean).forEach((x,rank)=>{const q=x.match(/^(\S+) (\d+):(\d+)(?:-(\d+))?$/);if(!q)return;if(q[1]==p.a&&own.has(q[2]+":"+q[3]))return;const r=`${q[1]} ${q[2]}, ${q[3]}${q[4]?"-"+q[4]:""}`;cnt.set(r,(cnt.get(r)||0)+10-rank)}));
+  return [...cnt.entries()].sort((x,y)=>y[1]-x[1]).slice(0,10).map(x=>x[0]);
 }
 $("lmass").onclick=e=>{const b=e.target.closest("button");if(!b)return;rd.m=+b.dataset.i;rd.l=0;drawReadings()};
 $("ltabs").onclick=e=>{const b=e.target.closest("button");if(!b)return;rd.l=+b.dataset.i;drawReadings();$("lect").scrollIntoView({behavior:"smooth"})};
