@@ -75,6 +75,10 @@ details.pr[open] summary::after{content:"–"}
 .toggle button{border:0;background:transparent;min-height:40px;padding:0 16px;font-size:15px}
 .toggle button.on{background:var(--ink);color:var(--bg)}
 /* chapelet */
+.rjump{display:flex;flex-wrap:wrap;gap:6px;justify-content:center;margin:14px 0 4px}.rjump button{border:1px solid var(--line);background:none;border-radius:999px;padding:6px 11px;font:inherit;font-size:14px;color:var(--ink);cursor:pointer}.rjump button.on{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+#rbtns[hidden],#rjump[hidden],#rfin[hidden],#rreset[hidden]{display:none!important}
+.racts{display:flex;flex-wrap:wrap;gap:8px;justify-content:center;margin-top:12px}
+.rdone{text-align:center;padding:26px 18px!important}.rdone .big{font-size:44px;line-height:1;color:var(--gold)}.rdone h2{margin:10px 0 6px}
 .ros{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.1fr);gap:22px;align-items:start}
 @media(max-width:640px){.ros{grid-template-columns:minmax(0,1fr)}#rsvg{max-width:230px!important}}
 #rsvg{width:100%;max-width:340px;margin:0 auto;display:block;cursor:pointer;touch-action:manipulation}
@@ -257,7 +261,7 @@ footer{font-size:13.5px;color:var(--mute);text-align:center;padding:24px 16px 8p
 <section class="view" id="v-chapelet">
   <div class="top band"><div class="wrap">
     <h1>Chapelet</h1>
-    <p id="rsub">Touchez le chapelet ou « Suivant » pour avancer, grain après grain.</p>
+    <p id="rsub">Touchez « Suivant » pour avancer grain après grain, ou touchez un grain du chapelet pour y aller directement.</p>
     <div class="chips" id="rset" style="margin-top:12px"></div>
   </div></div>
   <div class="band"><div class="wrap ros">
@@ -268,8 +272,10 @@ footer{font-size:13.5px;color:var(--mute);text-align:center;padding:24px 16px 8p
       <div class="small muted" id="rref"></div>
       <div class="prog"><div id="rprog"></div></div>
       <div class="card ptxt" id="rtxt" style="padding:16px 18px"></div>
-      <div class="rbtn"><button id="rback">Précédent</button><button id="rnext" class="go">Suivant</button></div>
-      <p style="text-align:center"><button id="rreset" class="btn ghost" style="color:var(--mute)">Recommencer</button></p>
+      <div class="rbtn" id="rbtns"><button id="rback">Précédent</button><button id="rnext" class="go">Suivant</button></div>
+      <div class="rjump" id="rjump"></div>
+      <div class="racts"><button id="rreset" class="btn ghost">↺ Recommencer</button><button id="rfin" class="btn ghost">✓ Marquer comme terminé</button></div>
+      <p class="small muted" id="rstat" style="text-align:center"></p>
     </div>
   </div></div>
 </section>
@@ -1086,8 +1092,24 @@ const POS={};
 {const loop=[];for(let d=0;d<5;d++){for(let i=0;i<10;i++)loop.push("d"+d+"-"+i);if(d<4)loop.push("L"+(d+1))}
  const n=loop.length+1;loop.forEach((id,j)=>{const a=Math.PI/2+(j+1)/n*2*Math.PI;POS[id]=[150+125*Math.cos(a),150+128*Math.sin(a)]});
  POS.medal=[150,278];POS.p1=[150,304];POS.s2=[150,326];POS.s1=[150,344];POS.s0=[150,362];POS.p0=[150,386];POS.cross=[150,412]}
+const SECT=[["Introduction",0],...[0,1,2,3,4].map(d=>[ordf(d+1)+" dizaine",STEPS.findIndex(x=>x.m==d)]),["Conclusion",STEPS.length-1]];
+let rosh=store.get("rosh",[]);
+function rosStats(){
+  const t=new Date(),k=x=>x.toISOString().slice(0,10),days=new Set(rosh.map(x=>x.d));
+  let streak=0;for(let d=new Date(t);days.has(k(new Date(d.getTime()-d.getTimezoneOffset()*6e4)));d.setDate(d.getDate()-1))streak++;
+  const wk=rosh.filter(x=>(t-new Date(x.d+"T12:00"))/864e5<7).length;
+  return rosh.length?`${rosh.length} chapelet${rosh.length>1?"s":""} prié${rosh.length>1?"s":""} avec l'app · ${wk} ces 7 derniers jours`+(streak>1?` · ${streak} jours de suite`:""):"";
+}
+function finishRos(){
+  const n=new Date();rosh.push({d:new Date(n.getTime()-n.getTimezoneOffset()*6e4).toISOString().slice(0,10),s:ros.set});if(rosh.length>2000)rosh=rosh.slice(-2000);store.set("rosh",rosh);
+  ros.done=true;ros.i=STEPS.length-1;renderRos();snap();
+}
 function renderRos(){
   const set=MYS[ros.set],st=STEPS[ros.i];
+  $("rstat").textContent=rosStats();
+  $("rjump").hidden=$("rbtns").hidden=$("rfin").hidden=$("rreset").hidden=!!ros.done;
+  const sec=SECT.reduce((a,x,j)=>ros.i>=x[1]?j:a,0);
+  $("rjump").innerHTML=SECT.map((x,j)=>`<button data-i="${x[1]}" class="${j==sec?"on":""}">${esc(x[0])}</button>`).join("");
   $("rset").innerHTML=Object.keys(MYS).map(k=>`<button data-k="${k}" class="${k==ros.set?"on":""}">${esc(cap(MYS[k].t.replace("Mystères ","")))}${k==DAYSET[new Date().getDay()]?" · aujourd'hui":""}</button>`).join("");
   const doneIdx=new Set(STEPS.slice(0,ros.i).map(s=>s.b));
   const big=id=>/^(p|L|medal)/.test(id);
@@ -1103,18 +1125,29 @@ function renderRos(){
   $("rstep").textContent=st.l+" · "+set.t;
   if(st.m!=null){const m=set.m[st.m];$("rmys").textContent=ord(st.m+1)+" mystère : "+m[0];$("rref").innerHTML=linkRefs(esc(m[1]))+" · Fruit du mystère : "+esc(m[2])}
   else{$("rmys").textContent=st.k=="salve"?"Salve Regina":"Introduction";$("rref").textContent=set.t+" — traditionnellement le "+set.days}
-  $("rtxt").innerHTML=st.k.split("+").map(k=>`<b>${esc(P[k].t)}</b>\n${fmt(ptext(k))}`).join("\n\n");
+  $("rtxt").classList.toggle("rdone",!!ros.done);
+  if(ros.done){$("rstep").textContent=set.t;$("rmys").textContent="Chapelet terminé";$("rref").textContent="";
+    $("rtxt").innerHTML=`<div class="big">✓</div><h2>Deo gratias</h2><p>Vous avez achevé les ${esc(set.t.toLowerCase())}.</p><p class="small muted">« Récitez le chapelet tous les jours. » — Notre-Dame à Fatima, 1917</p><button class="btn" id="ragain" style="margin-top:8px">Prier un nouveau chapelet</button>`;
+    $("ragain").onclick=()=>{ros.done=false;ros.i=0;renderRos();snap();window.scrollTo({top:0,behavior:"smooth"})};}
+  else $("rtxt").innerHTML=st.k.split("+").map(k=>`<b>${esc(P[k].t)}</b>\n${fmt(ptext(k))}`).join("\n\n");
   $("rprog").style.width=(ros.i/(STEPS.length-1)*100)+"%";
   $("rback").disabled=ros.i==0;
   $("rnext").textContent=ros.i==STEPS.length-1?"Terminé ✓":"Suivant";
   store.set("ros",ros);
 }
 const rgo=n=>{ros.i=Math.max(0,Math.min(STEPS.length-1,ros.i+n));renderRos();snap()};
-$("rnext").onclick=()=>{if(ros.i==STEPS.length-1){ros.i=0;renderRos();snap()}else rgo(1)};
+$("rnext").onclick=()=>{if(ros.i==STEPS.length-1)finishRos();else rgo(1)};
 $("rback").onclick=()=>rgo(-1);
-$("rsvg").onclick=()=>{if(ros.i<STEPS.length-1)rgo(1)};
-$("rreset").onclick=()=>{ros.i=0;renderRos();snap()};
-$("rset").onclick=e=>{const b=e.target.closest("button");if(!b)return;ros.set=b.dataset.k;renderRos();snap()};
+// toucher un grain : y aller ; toucher ailleurs : avancer
+$("rsvg").onclick=e=>{if(ros.done)return;
+  const sv=$("rsvg"),pt=sv.createSVGPoint();pt.x=e.clientX;pt.y=e.clientY;const q=pt.matrixTransform(sv.getScreenCTM().inverse());
+  let best=null,bd=14;for(const id in POS){const d=Math.hypot(POS[id][0]-q.x,POS[id][1]-q.y);if(d<bd){bd=d;best=id}}
+  const j=best?STEPS.findIndex(x=>x.b==best):-1;
+  if(j>=0){ros.i=j;renderRos();snap()}else if(ros.i<STEPS.length-1)rgo(1)};
+$("rjump").onclick=e=>{const b=e.target.closest("button");if(!b)return;ros.i=+b.dataset.i;renderRos();snap()};
+$("rreset").onclick=()=>{if(ros.i>0&&!ros.done&&!confirm("Recommencer le chapelet depuis le début ?"))return;ros.done=false;ros.i=0;renderRos();snap()};
+$("rfin").onclick=()=>{if(confirm("Marquer ce chapelet comme terminé ?"))finishRos()};
+$("rset").onclick=e=>{const b=e.target.closest("button");if(!b)return;ros.set=b.dataset.k;if(ros.done){ros.done=false;ros.i=0}renderRos();snap()};
 
 /* ---------- Bible ---------- */
 const BOOKS=`Gn|Genèse|50|Pentateuque||La Création, la chute, le déluge, puis les patriarches Abraham, Isaac, Jacob et Joseph.
